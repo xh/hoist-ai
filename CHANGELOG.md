@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.17.0 - 2026-12-02
+
+* `setup-worktree`: a new worktree starts with no local library checkouts. The skill never copies
+  the main checkout's `xh-checkouts.local.json`, and sets new pairs with `xh-checkouts` when the
+  user names a library checkout or branch.
+* `dev-servers`: explains where `xh-server` and `xh-checkouts` come from, and what to do in an app
+  whose `@xh/hoist-dev-utils` is too old to have them.
+
 ## 1.16.0 - 2026-12-02
 
 * New `dev-servers` skill. It tells agents to run an app's dev servers with `xh-server` and to set

@@ -9,8 +9,11 @@ allowed-tools: Read, Bash(xh-server:*), Bash(xh-checkouts:*)
 
 A Hoist app has two local dev servers: Grails for the server and Rsbuild for the client.
 `xh-server` runs both in the background. `xh-checkouts` sets the local library checkouts that the
-app builds against. Both come from `@xh/hoist-cli`. If they are not on the `PATH`, run them from
-the app's `client-app/node_modules/.bin`.
+app builds against. Both commands come from `@xh/hoist-cli`, an npm package that XH publishes
+with `@xh/hoist-dev-utils`. A developer can install it globally, which puts both commands on the
+`PATH`. An app on `@xh/hoist-dev-utils` 17+ also gets them in `client-app/node_modules/.bin`. If
+neither place has them, the app's dev-utils is older than 17. Tell the developer, and ask before
+you run the servers any other way.
 
 This skill gives the rules. For syntax, run `xh-server --help` and `xh-checkouts --help`.
 

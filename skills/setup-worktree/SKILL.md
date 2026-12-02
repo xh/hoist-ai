@@ -73,7 +73,29 @@ A WARNING that a `settings.local.json` enables `xh@hoist-ai` names the file. It 
 checkout's file, which the worktree copies, or an adopted worktree's own. Offer to remove the
 entry. The dry run shows it too, so you can remove it before the copy.
 
-## Step 5: Check the plugin install
+## Step 5: Set library checkouts
+
+A Hoist app can build against a local checkout of a library, such as a hoist-react branch, in
+place of the released package. The `xh-checkouts` command from `@xh/hoist-cli` sets these pairs.
+If it is not on the `PATH`, run it from the worktree's `client-app/node_modules/.bin`, where
+`@xh/hoist-dev-utils` 17+ installs it. It keeps the pairs in `xh-checkouts.local.json` at the
+worktree root. A new worktree starts with no pairs, so it builds against the released libraries.
+
+- Never copy the main checkout's `xh-checkouts.local.json`, with `--local` or any other way. A new
+  worktree often needs new pairs, and the paths in a copy point at the wrong folders.
+- If the plan's `locals` line lists that file, a `.worktreeinclude` pattern matched it. Delete the
+  copy from the worktree after provisioning, and tell the user why.
+- If the user names a library checkout or branch, run
+  `xh-checkouts set <id> [path] --dir <worktree>`. Without a path, it uses the library's worktree
+  of the same name if one exists, else the library's main checkout. Then run
+  `xh-checkouts show --dir <worktree>` and report the pairs.
+- If the user asks for the main checkout's pairs, read them with `xh-checkouts show` there. Then
+  set each one in the worktree.
+- If the user names no library, set no pairs.
+
+The `dev-servers` skill has the other rules for `xh-checkouts`.
+
+## Step 6: Check the plugin install
 
 A session in the new worktree loads the `xh` plugin only from a user-scope install. A project or
 local install covers one path, so it does not reach the worktree. Run `claude plugin list --json`
