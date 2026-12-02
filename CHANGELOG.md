@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.16.0 - 2026-12-02
+
+* New `dev-servers` skill. It tells agents to run an app's dev servers with `xh-server` and to set
+  local library checkouts with `xh-checkouts`, and how to behave around servers that others share.
+* `onboard-app`: the generated CLAUDE.md names `xh-server` as the way to run the dev servers.
+
 ## 1.15.0 - 2026-11-24
 
 * `clear-writing`: in a repo with a `changelog.d/` folder, a new CHANGELOG entry goes in a fragment

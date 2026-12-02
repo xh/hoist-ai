@@ -1,0 +1,90 @@
+[
+  {
+    "query": "Start the app so I can take a look at the new grid panel.",
+    "should_trigger": true
+  },
+  {
+    "query": "Is the Grails server running? I'm getting a 502 from the client.",
+    "should_trigger": true
+  },
+  {
+    "query": "Restart the backend, I just changed a service and hot reload didn't pick it up.",
+    "should_trigger": true
+  },
+  {
+    "query": "Run ./gradlew bootRun and tell me when it's up.",
+    "should_trigger": true
+  },
+  {
+    "query": "Bring up the dev servers and verify the fix in the browser.",
+    "should_trigger": true
+  },
+  {
+    "query": "Grails died on startup. What do the logs say?",
+    "should_trigger": true
+  },
+  {
+    "query": "Run this app against my local hoist-react branch so I can test the Store change.",
+    "should_trigger": true
+  },
+  {
+    "query": "Point the app at the hoist-core checkout next door and restart.",
+    "should_trigger": true
+  },
+  {
+    "query": "Go back to the released hoist-react, I'm done testing my local copy.",
+    "should_trigger": true
+  },
+  {
+    "query": "You'll need to log in to test this. I don't have a session open for you to use.",
+    "should_trigger": true
+  },
+  {
+    "query": "Stop the servers in this worktree, I'm finished with it.",
+    "should_trigger": true
+  },
+  {
+    "query": "Is anything already running on this checkout before I start work?",
+    "should_trigger": true
+  },
+  {
+    "query": "Build the production war and check its size.",
+    "should_trigger": false
+  },
+  {
+    "query": "Run the client unit tests and fix whatever fails.",
+    "should_trigger": false
+  },
+  {
+    "query": "Fix the lint errors in PortfolioPanel.ts.",
+    "should_trigger": false
+  },
+  {
+    "query": "Why does the UAT server return a 500 on the positions endpoint?",
+    "should_trigger": false
+  },
+  {
+    "query": "Create a worktree for AS-1204-cube-perf.",
+    "should_trigger": false
+  },
+  {
+    "query": "Upgrade this app to the latest @xh/hoist.",
+    "should_trigger": false
+  },
+  {
+    "query": "Add a column for trade date to the orders grid.",
+    "should_trigger": false
+  },
+  {
+    "query": "Start the Postgres container with docker compose.",
+    "should_trigger": false
+  },
+  {
+    "query": "Restart Claude Code so the MCP server loads.",
+    "should_trigger": false
+  },
+  {
+    "query": "How does the Hoist proxy config forward API calls in production?",
+    "should_trigger": false
+  }
+]

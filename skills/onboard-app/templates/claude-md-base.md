@@ -105,7 +105,7 @@ developer the plugin is missing and give them the command
 - Controllers extend `BaseController`, services extend `BaseService`
 - Server configuration lives in `configService` and the Admin UI config entries
 - Groovy/Grails conventions: convention-over-configuration, GORM for persistence
-- Dev server: `./gradlew bootRun`
+- Dev server: `xh-server`
 - Production build: `./gradlew war`
 
 For server-side work, the `using-hoist-core-reference` skill routes you to the hoist-core
@@ -123,13 +123,14 @@ description, or a document. It also loads when you review a diff that includes c
 
 ## Commands
 
+### Dev servers (run from anywhere in the repo)
+- Start, stop, restart, check: `xh-server`. See the `dev-servers` skill.
+
 ### Frontend (run from `client-app/`)
 - Install: `{{PKG_MGR_INSTALL}}`
-- Dev server: `{{PKG_MGR_START}}`
 - Lint: `{{PKG_MGR_LINT}}`
 - Type check: `npx tsc --noEmit`
 
 ### Backend (run from project root)
-- Dev server: `./gradlew bootRun`
 - Production build: `./gradlew war`
 {{GRADLE_LOCKS}}

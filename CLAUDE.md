@@ -15,6 +15,7 @@ skills/                  Plugin skills (invoked via /xh:skill-name)
   setup-worktree/        Runnable git worktree for a Hoist app
   clear-writing/         House style for prose that ships with code
   right-size/            Menu of simpler options for a hardening change
+  dev-servers/           Rules for an app's dev servers and local checkouts
   using-hoist-core-reference/    Authoritative reference for hoist-core; installs or removes its bundled MCP/CLI tools
   using-hoist-react-reference/   Authoritative reference for the @xh/hoist React framework
 ```

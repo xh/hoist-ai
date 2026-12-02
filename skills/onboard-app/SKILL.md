@@ -523,7 +523,6 @@ Read the base template from the matched path.
    detected in Phase 1 (yarn for `yarn.lock`, npm for `package-lock.json`, pnpm for
    `pnpm-lock.yaml`):
    - `{{PKG_MGR_INSTALL}}` → `yarn install`, `npm install`, or `pnpm install`
-   - `{{PKG_MGR_START}}` → `yarn start`, `npm start`, or `pnpm start`
    - `{{PKG_MGR_LINT}}` → `yarn lint`, `npm run lint`, or `pnpm lint`
 
    The generated CLAUDE.md should show only the commands that match the project's actual

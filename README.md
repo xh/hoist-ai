@@ -9,8 +9,8 @@ Claude Code plugin for AI-augmented Hoist application development, by
   It gives Claude access to Hoist docs and API lookups. From `@xh/hoist` v91 that is
   [Hoist Docs](https://github.com/xh/hoist-docs) (`@xh/hoist-docs`), one server for hoist-react
   and hoist-core. Earlier versions use the servers bundled with hoist-react and hoist-core.
-- **Skills** - project onboarding, version upgrades, worktree setup, a house writing style, and
-  Hoist API reference for AI agents (see [Available Skills](#available-skills) below).
+- **Skills** - project onboarding, version upgrades, worktree setup, dev servers, a house writing
+  style, and Hoist API reference for AI agents (see [Available Skills](#available-skills) below).
 - **Tool Pre-Approval** - each skill pre-approves the MCP tools it calls while it runs. To
   allow them outside the skills, see [Project-Level Setup](#project-level-setup).
 
@@ -90,6 +90,7 @@ This will:
 | Onboard | `/xh:onboard-app` | Configure AI setup for a Hoist project |
 | Upgrade | `/xh:hoist-upgrade` | Upgrade `@xh/hoist` across one or more major versions |
 | Worktree | `/xh:setup-worktree` | Create a runnable git worktree for a Hoist app |
+| Dev Servers | `/xh:dev-servers` | Rules for an app's dev servers and local library checkouts, through `xh-server` and `xh-checkouts`. Loads itself when an agent is about to start, stop, restart or check them |
 | Clear Writing | `/xh:clear-writing` | House style for CHANGELOG entries, PR descriptions, docs, and comments |
 | Right Size | `/xh:right-size` | Weighs the complexity a change adds against the cases it covers, and offers a menu from simplest to most complete. Loads itself when you ask whether a change is as simple as it can be, or say it feels over-engineered |
 | hoist-react reference | `/xh:using-hoist-react-reference` | Routes Hoist React questions to the docs and TypeScript API tools. Loads itself when you write Hoist code |
