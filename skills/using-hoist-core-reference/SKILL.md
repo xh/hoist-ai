@@ -78,9 +78,9 @@ Everything from here to [When the tools aren't available](#when-the-tools-arent-
 
 An app locks its server dependencies if a `gradle.lockfile` sits at the project root. Adding, refreshing or removing the install snippet changes the locked graph, because the snippet adds a `hoistCoreCli` configuration. Under `STRICT` locking, a configuration with no lock state fails to resolve, so `installHoistCoreTools` fails until the locks are regenerated. After each edit to the snippet, and before any Gradle task, run this from the project root:
 
-    ./gradlew dependencies --write-locks -PrunHoistInline=false
+    XH_CHECKOUTS=off ./gradlew dependencies --write-locks
 
-Keep `-PrunHoistInline=false` if the build reads `runHoistInline`. A run in inline mode wipes the lock state. After a removal, delete `gradle.lockfile` before the run. `--write-locks` keeps the entries of a configuration that no longer exists, so the old `hoistCoreCli` lines would stay. Commit `gradle.lockfile` and `buildscript-gradle.lockfile` with the `build.gradle` change. Do not edit a lockfile by hand.
+`XH_CHECKOUTS=off` ignores any hoist-core checkout in `xh-checkouts.local.json`. A run against a local checkout wipes the lock state. If the build reads `runHoistInline`, add `-PrunHoistInline=false`. After a removal, delete `gradle.lockfile` before the run. `--write-locks` keeps the entries of a configuration that no longer exists, so the old `hoistCoreCli` lines would stay. Commit `gradle.lockfile` and `buildscript-gradle.lockfile` with the `build.gradle` change. Do not edit a lockfile by hand.
 
 ### CLI preflight (do once per session before first CLI use)
 
@@ -308,7 +308,7 @@ If no hoist-core reference tools are in your context:
 
 1. **hoist-core v45 or later:** Hoist Docs serves hoist-core. If `.mcp.json` has no `hoist-docs` entry, offer `/xh:onboard-app`. If it has one, Claude Code needs a restart, or the environment blocks MCP. If `hoist-ping` lists no `core` library, it gives the reason: usually the Maven fetch of the hoist-core docs index. Behind an organization's Maven mirror, set `HOIST_DOCS_MAVEN_REPO` and `HOIST_DOCS_MAVEN_SNAPSHOT_REPO` (plus `HOIST_DOCS_MAVEN_USER` and `HOIST_DOCS_MAVEN_PASSWORD` if it needs credentials) in the `env` of the `hoist-docs` entry. Behind an HTTP proxy, also set `NODE_USE_ENV_PROXY=1`.
 
-   If it found no hoist-core version, hoist-core probably comes through a client plugin and the project has no `gradle.lockfile`, where Hoist Docs reads the version. Recommend enabling dependency locking in `build.gradle` (`dependencyLocking { lockAllConfigurations() }`), running `./gradlew dependencies --write-locks -PrunHoistInline=false` and committing the lockfile.
+   If it found no hoist-core version, hoist-core probably comes through a client plugin and the project has no `gradle.lockfile`, where Hoist Docs reads the version. Recommend enabling dependency locking in `build.gradle` (`dependencyLocking { lockAllConfigurations() }`), running `XH_CHECKOUTS=off ./gradlew dependencies --write-locks` (plus `-PrunHoistInline=false` if the build reads `runHoistInline`) and committing the lockfile.
 
    `hoist-ping` also names any library in `hoistDocsLibraries` in `gradle.properties` that did not load. Usually the plugin publishes no docs index, or `HOIST_DOCS_MAVEN_REPO` does not point at the repository that hosts it.
 2. **hoist-core v39 to v44:** offer to [install the bundled tools](#installing-the-mcp-server-and-cli-tools). This is almost always the right next step for an app on these versions.

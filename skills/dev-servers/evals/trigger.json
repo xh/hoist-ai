@@ -48,6 +48,14 @@
     "should_trigger": true
   },
   {
+    "query": "I want to try the mobile app on my phone. Can you get it running so I can open it over wifi?",
+    "should_trigger": true
+  },
+  {
+    "query": "I get `xh-server: command not found` in this repo. Where is that supposed to come from?",
+    "should_trigger": true
+  },
+  {
     "query": "Build the production war and check its size.",
     "should_trigger": false
   },

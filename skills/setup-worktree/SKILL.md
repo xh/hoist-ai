@@ -80,6 +80,7 @@ place of the released package. The `xh-checkouts` command from `@xh/hoist-cli` s
 If it is not on the `PATH`, run it from the worktree's `client-app/node_modules/.bin`, where
 `@xh/hoist-dev-utils` 17+ installs it. It keeps the pairs in `xh-checkouts.local.json` at the
 worktree root. A new worktree starts with no pairs, so it builds against the released libraries.
+An app on an earlier dev-utils ignores that file. Set no pairs there, and tell the user why.
 
 - Never copy the main checkout's `xh-checkouts.local.json`, with `--local` or any other way. A new
   worktree often needs new pairs, and the paths in a copy point at the wrong folders.

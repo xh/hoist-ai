@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.18.0 - 2026-12-16
+
+* `dev-servers`: covers where to find and install `xh-server` and `xh-checkouts`, phone testing
+  with `--lan`, and type checks against local checkouts.
+* `hoist-upgrade`: applies the upgrade notes that ship in `@xh/hoist-dev-utils`, and verifies with
+  `xh-server` against released libraries. Gradle lockfile updates ignore local checkouts, which
+  would wipe the locks.
+* `onboard-app`: the generated CLAUDE.md says where `xh-server` comes from, and has the same
+  lockfile fix.
+* `setup-worktree`: sets no library checkouts in an app whose dev-utils is too old to read them.
+* `using-hoist-core-reference`: has the same lockfile fix.
+
 ## 1.17.0 - 2026-12-02
 
 * `setup-worktree`: a new worktree starts with no local library checkouts. The skill never copies

@@ -87,7 +87,7 @@ a React/TypeScript frontend in `client-app/`. Key locations:
    Grails plugin) and there is no lockfile, determine the resolved version using Gradle's
    dependency graph:
    ```bash
-   ./gradlew dependencies --configuration runtimeClasspath | grep hoist-core
+   XH_CHECKOUTS=off ./gradlew dependencies --configuration runtimeClasspath | grep hoist-core
    ```
    Record the resolved version and note that it is provided transitively.
 6. Check for an existing `CLAUDE.md` at the project root.
@@ -314,7 +314,8 @@ Follow 3A in Hoist Docs mode, 3B in bundled mode (Phase 1, step 9).
    `gradle.lockfile`. If the project has no `gradle.lockfile` (Phase 1, step 5), do not change
    the build. Name it in the Phase 6 report: enable dependency locking in `build.gradle`
    (`dependencyLocking { lockAllConfigurations() }`), run
-   `./gradlew dependencies --write-locks -PrunHoistInline=false`, and commit the lockfile.
+   `XH_CHECKOUTS=off ./gradlew dependencies --write-locks`, and commit the lockfile. If the
+   build reads `runHoistInline`, add `-PrunHoistInline=false`.
 
 Phase 5 checks the server without a restart. Claude Code connects to it after the next restart.
 
@@ -529,10 +530,10 @@ Read the base template from the matched path.
    package manager -- not both with a "(or X)" parenthetical that implies a preference.
 
    **Do** replace `{{GRADLE_LOCKS}}` if the app uses Gradle dependency locking (Phase 1, step 5).
-   Otherwise delete the line. Drop `-PrunHoistInline=false` if the build does not read
+   Otherwise delete the line. Add `-PrunHoistInline=false` to the command if the build reads
    `runHoistInline`:
    ```
-   - After a server dependency or version change: `./gradlew dependencies --write-locks -PrunHoistInline=false`. Commit `gradle.lockfile` and `buildscript-gradle.lockfile` with the change. Never edit a lockfile by hand.
+   - After a server dependency or version change: `XH_CHECKOUTS=off ./gradlew dependencies --write-locks`. Keep the `XH_CHECKOUTS=off` prefix, because a run against a local hoist-core checkout wipes the lock state. Commit `gradle.lockfile` and `buildscript-gradle.lockfile` with the change. Never edit a lockfile by hand.
    ```
 
    **Do** replace `{{MODEL_PRIMER}}` with the full content of the models template for the
@@ -672,7 +673,7 @@ calls out the CLI fallback for MCP-blocked environments:
 - **Server check:** [Serves <libraries and versions from the ping script> | Failed: <reason>]
 - **Not loaded:** [None | <library and reason, e.g. hoist-core 44.1.0 ships no docs index>]
 - **Client plugin docs:** [Listed in `hoistDocsLibraries`: <plugins> | Removed <plugins>: no docs index | No server-side client plugins]
-- **gradle.lockfile:** [Present | Missing: enable dependency locking, run `./gradlew dependencies --write-locks -PrunHoistInline=false`, and commit the lockfile]
+- **gradle.lockfile:** [Present | Missing: enable dependency locking, run `XH_CHECKOUTS=off ./gradlew dependencies --write-locks` (plus `-PrunHoistInline=false` if the build reads `runHoistInline`), and commit the lockfile]
 - **MCP runtime:** [Active (verified via ping) | Will activate on Claude Code restart, or remain dormant if the environment blocks MCP]
 - **Removed:** [<old launchers, entries and settings removed> | Nothing to remove]
 - **hoist-core:** [Served by Hoist Docs | Bundled hoist-core tools: installed / already installed / user deferred (hoist-core before v45)]

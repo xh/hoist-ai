@@ -90,7 +90,7 @@ This will:
 | Onboard | `/xh:onboard-app` | Configure AI setup for a Hoist project |
 | Upgrade | `/xh:hoist-upgrade` | Upgrade `@xh/hoist` across one or more major versions |
 | Worktree | `/xh:setup-worktree` | Create a runnable git worktree for a Hoist app |
-| Dev Servers | `/xh:dev-servers` | Rules for an app's dev servers and local library checkouts, through `xh-server` and `xh-checkouts`. Loads itself when an agent is about to start, stop, restart or check them |
+| Dev Servers | `/xh:dev-servers` | Rules for an app's dev servers and local library checkouts, through `xh-server` and `xh-checkouts` from the `@xh/hoist-cli` npm package. Loads itself when an agent is about to start, stop, restart or check them |
 | Clear Writing | `/xh:clear-writing` | House style for CHANGELOG entries, PR descriptions, docs, and comments |
 | Right Size | `/xh:right-size` | Weighs the complexity a change adds against the cases it covers, and offers a menu from simplest to most complete. Loads itself when you ask whether a change is as simple as it can be, or say it feels over-engineered |
 | hoist-react reference | `/xh:using-hoist-react-reference` | Routes Hoist React questions to the docs and TypeScript API tools. Loads itself when you write Hoist code |

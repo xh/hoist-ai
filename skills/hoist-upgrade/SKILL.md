@@ -402,10 +402,12 @@ To bump:
    `gradle.properties` or `build.gradle`, including the snippet refresh or removal in step 5,
    and before step 5 runs any Gradle task. From the project root:
    ```bash
-   ./gradlew dependencies --write-locks -PrunHoistInline=false
+   XH_CHECKOUTS=off ./gradlew dependencies --write-locks
    ```
-   Keep `-PrunHoistInline=false` if the build reads `runHoistInline`. If it guards locking on
-   another inline flag, pass that flag as `false` too. A run in inline mode wipes the lock state.
+   `XH_CHECKOUTS=off` ignores any hoist-core checkout in `xh-checkouts.local.json`. A run against
+   a local checkout wipes the lock state. If the build still reads `runHoistInline`, add
+   `-PrunHoistInline=false`. If it guards locking on another inline flag, pass that flag as
+   `false` too.
    If step 5 removed the install snippet, delete `gradle.lockfile` before the run.
    `--write-locks` keeps the entries of a configuration that no longer exists. Then check that
    `grep '^io.xh:hoist-core:' gradle.lockfile` shows the new version. Commit `gradle.lockfile`
@@ -453,15 +455,18 @@ is newer than the current one:
    bare minimum when a newer compatible release exists. Re-run the
    install command from `client-app/`. The bump belongs in this hop's change -- package.json
    and lockfile land together in the hop commit.
-2. Review breaking changes for the dev-utils versions being crossed. The published dev-utils
-   package does NOT include its CHANGELOG, so use the version-compatibility doc's dev-utils
-   reverse-lookup table -- it lists each major's minimum hoist-react, Node floor, and headline
-   breaking changes. For full detail, fetch the CHANGELOG from GitHub if network access allows:
-   `curl -s https://raw.githubusercontent.com/xh/hoist-dev-utils/develop/CHANGELOG.md`.
-   dev-utils majors carry their own breaking changes: Node version floors, build-config
-   changes up to a change of bundler, script and CI flag changes, and eslint-config migrations.
-   Verify the local Node version satisfies any new floor (`node --version`) and record
-   anything requiring app-side action as a judgment call.
+2. Apply the upgrade notes of each dev-utils major this hop crosses. dev-utils majors carry their
+   own breaking changes: Node version floors, build-config changes up to a change of bundler,
+   script, Gradle and CI flag changes, and eslint-config migrations.
+   - Read `docs/upgrade-notes/v{NN}-upgrade-notes.md` in
+     `client-app/node_modules/@xh/hoist-dev-utils/`. If a major has no notes, read its section
+     of `CHANGELOG.md` in the same package.
+   - If the installed package does not include these files, fetch the same paths from
+     `https://raw.githubusercontent.com/xh/hoist-dev-utils/develop/`. If GitHub is not reachable,
+     use the dev-utils reverse-lookup table in the version-compatibility doc.
+   - Apply the mechanical steps as part of this hop's commit. Record the rest as judgment calls,
+     including any step that each developer must do on their own machine.
+   - Verify that the local Node version satisfies any new floor (`node --version`).
 3. If the app uses pnpm (or is adopting it as part of this upgrade): dev-utils >= 14 is
    required, and pnpm additionally requires the app to declare every package it imports
    directly -- phantom dependencies that yarn's hoisting concealed will fail to resolve.
@@ -501,10 +506,11 @@ After each hop, display a brief status showing progress through the sequence:
 The app's agent docs can still teach APIs that the upgrade removed. `CLAUDE.md` is the main
 one. Also check `AGENTS.md`, `.claude/rules/`, and other docs written for agents.
 
-1. Re-run the "find affected files" greps from each hop's guide against these docs. Some
-   codemods change source files only, so also search these docs for the old patterns that each
-   codemod replaced. Review any doc text that a codemod reported but did not change. Fix each
-   hit, or record it as a judgment call if the text is project-specific.
+1. Re-run the "find affected files" greps from each hop's guide, and from the dev-utils upgrade
+   notes used in 3f, against these docs. Some codemods change source files only, so also search
+   these docs for the old patterns that each codemod replaced. Review any doc text that a codemod
+   reported but did not change. Fix each hit, or record it as a judgment call if the text is
+   project-specific.
 <!-- legacy-api:start -->
 2. If `CLAUDE.md` holds the Hoist primer from `/xh:onboard-app` (an "Architecture Primer"
    heading), check that it matches the app's decorator style. The style is legacy if
@@ -589,12 +595,20 @@ Run these when any hop crossed a major version, or when `@xh/hoist-dev-utils` ch
 
 - **Production build.** Run the app's build script from `client-app/` (for example `pnpm build`).
   Report pass/fail.
-- **Dev server.** Start the app's start script in the background. Wait until it reports a
-  successful compile, or an error. Then stop it. Report pass/fail. If the developer can open
-  the app, ask them to check the browser console for errors at startup.
+- **Dev server.** Start Rsbuild with `xh-server` by the rules in the `dev-servers` skill, and wait
+  until it is up or fails. If Rsbuild already runs in this checkout, it still uses the old
+  packages, so ask before you restart it. If `xh-server` is not on the `PATH` or in
+  `client-app/node_modules/.bin`, ask before you start the app's start script in the background
+  instead. Read the log for compile errors. Report pass/fail. If the developer can open the app,
+  ask them to check the browser console for errors at startup. Then stop the server if you
+  started it.
 - **Tests.** If the app has a unit or E2E test suite (for example a `test` or `test:e2e`
   script, or a Playwright config), run it. E2E tests may need the running app and server. Ask
   the developer before you start them. Report pass/fail per suite.
+
+If `xh-checkouts.local.json` exists at the project root, the dev server and the tests build against
+the local checkouts it lists, not the upgraded releases. Set `XH_CHECKOUTS=off` for the test run,
+and pass `--rsbuild-env XH_CHECKOUTS=off` to `xh-server`.
 
 ### 5. Guided verification
 
@@ -681,7 +695,7 @@ when they don't apply.
 {Include only if @xh/hoist-dev-utils was bumped.}
 
 - {old} -> {new} (required/recommended for hoist-react v{version} per the compatibility matrix)
-- {Note any new Node version floor or config changes from the dev-utils CHANGELOG.}
+- {Note any new Node version floor or app changes made from the dev-utils upgrade notes.}
 
 ### Agent Tooling
 {Include only if this upgrade switched the app to Hoist Docs.}

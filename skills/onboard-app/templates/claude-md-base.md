@@ -105,7 +105,7 @@ developer the plugin is missing and give them the command
 - Controllers extend `BaseController`, services extend `BaseService`
 - Server configuration lives in `configService` and the Admin UI config entries
 - Groovy/Grails conventions: convention-over-configuration, GORM for persistence
-- Dev server: `xh-server`
+- Dev server: `xh-server`. See Commands
 - Production build: `./gradlew war`
 
 For server-side work, the `using-hoist-core-reference` skill routes you to the hoist-core
@@ -124,7 +124,12 @@ description, or a document. It also loads when you review a diff that includes c
 ## Commands
 
 ### Dev servers (run from anywhere in the repo)
-- Start, stop, restart, check: `xh-server`. See the `dev-servers` skill.
+- Start, stop, restart, check, read logs: `xh-server`. Run `xh-server --help` for the syntax.
+- It comes from the npm package `@xh/hoist-cli`. If it is not on the `PATH`, use the app's copy at
+  `client-app/node_modules/.bin/xh-server`. If that is missing too, ask the developer to run
+  `npm install -g @xh/hoist-cli`.
+- Never run `./gradlew bootRun` or the client `start` script by hand. The `dev-servers` skill has
+  the full rules.
 
 ### Frontend (run from `client-app/`)
 - Install: `{{PKG_MGR_INSTALL}}`
