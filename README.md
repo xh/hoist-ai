@@ -180,6 +180,8 @@ Before v91, with the tools bundled with hoist-react and hoist-core:
       "mcp__hoist-core__*",
       "Bash(npx hoist-docs:*)",
       "Bash(npx hoist-ts:*)",
+      "Bash(./bin/hoist-docs:*)",
+      "Bash(./bin/hoist-ts:*)",
       "Bash(./bin/hoist-core-docs:*)",
       "Bash(./bin/hoist-core-symbols:*)",
       "Bash(./bin/hoist-core-mcp:*)",

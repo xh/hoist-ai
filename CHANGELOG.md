@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.18.1 - 2026-12-16
+
+* `onboard-app`: corrects the Hoist code samples and guidance in the generated CLAUDE.md.
+* `onboard-app`, `hoist-upgrade`, `using-hoist-core-reference`: `@xh/hoist` v91 requires hoist-core
+  v45. The skills no longer treat an older hoist-core as supported.
+
 ## 1.18.0 - 2026-12-16
 
 * `dev-servers`: covers where to find and install `xh-server` and `xh-checkouts`, phone testing

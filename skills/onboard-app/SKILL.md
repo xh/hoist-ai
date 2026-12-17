@@ -178,8 +178,8 @@ Then list the planned actions:
 - [Remove the old `bin/hoist-docs` / `bin/hoist-ts` launchers (if present)]
 - [List the server-side client plugins in `hoistDocsLibraries` in `gradle.properties`]
 - [hoist-core v45+: remove the old hoist-core tools (if present; asks first, edits `build.gradle`)]
-- [hoist-core v39 to v44: Hoist Docs serves hoist-react only; ask whether to install the hoist-core
-  tools (modifies `build.gradle`)]
+- [hoist-core before v45: unsupported with @xh/hoist v91+, the app fails at startup; raise
+  `hoistCoreVersion` to v45 or later]
 {Bundled mode:}
 - [Configure | Verify] `.mcp.json` with hoist-react MCP server (if @xh/hoist v82+)
 - Detect whether hoist-core MCP+CLI tools are installed; if `hoistCoreVersion >= 39.0` and
@@ -430,9 +430,11 @@ Which hoist-core tools apply depends on `hoistCoreVersion`:
   v45 requires `@xh/hoist` v91: it publishes no bundled tools, and its docs come only from Hoist
   Docs. Skip, and note in Phase 6: "hoist-core v45 requires @xh/hoist v91 -- run
   `/xh:hoist-upgrade`."
-- **v39 to v44:** the optional install below. In Hoist Docs mode, Hoist Docs serves hoist-react
-  only, and these tools serve hoist-core beside it.
-- **Before v39:** skip, as in Step 1 below.
+- **Before v45, in Hoist Docs mode:** an unsupported pairing. `@xh/hoist` v91 requires hoist-core
+  v45, and the app fails at startup on an earlier one. Skip, and note in Phase 6: "@xh/hoist v91
+  requires hoist-core v45 -- raise `hoistCoreVersion`."
+- **v39 to v44, in bundled mode:** the optional install below.
+- **Before v39, in bundled mode:** skip, as in Step 1 below.
 
 ### Install the bundled hoist-core tools (optional, hoist-core v39 to v44)
 
@@ -461,8 +463,7 @@ Show the user a focused confirmation BEFORE making any Gradle-level changes:
 ### Install hoist-core MCP server and CLI tools?
 
 This will:
-- Add ~15 lines to `build.gradle`: a `hoistCoreCli` configuration and the
-  `installHoistCoreTools` Sync task.
+- Add a `hoistCoreCli` configuration and the `installHoistCoreTools` Sync task to `build.gradle`.
 - Run `./gradlew installHoistCoreTools` to resolve the version-locked fat JAR
   (`io.xh:hoist-core-mcp:<hoistCoreVersion>:all`) and write launchers under `bin/`.
 - Add a `hoist-core` entry to `.mcp.json` pointing at `./bin/hoist-core-mcp`.
@@ -543,9 +544,16 @@ Read the base template from the matched path.
 
    **Do** replace `{{REFERENCE_TOOLS}}` with the content of the tooling template for the mode
    detected in Phase 1, step 9:
-   - Hoist Docs: `claude-md-tools-hoist-docs.md`. If `hoistCoreVersion` is below v45, append
-     `claude-md-tools-core-bundled.md` after it, as a separate paragraph.
+   - Hoist Docs: `claude-md-tools-hoist-docs.md`
    - bundled: `claude-md-tools-bundled.md`
+
+   **Do** change how the primer passes child elements in bundled mode. Before `@xh/hoist` v91,
+   element factories take children as `item` or `items`, not `children`:
+   - In the code samples, replace `children: [` with `items: [`, and `children: grid()` with
+     `item: grid()`.
+   - Replace the paragraph that starts "Pass child elements" with: "Pass one child element as
+     `item`, or several as `items`. A container component receives them as `children` in its
+     props."
 2. If client plugins were detected in Phase 1, also read `claude-md-client-plugins.md` from
    the same templates directory and append its content. Replace the placeholder table with a
    row for each detected plugin:
@@ -595,9 +603,9 @@ the environment). Check each surface in a way that works without a restart.
    stdio, asks for `hoist-ping`, and prints the answer: the Hoist versions served, and any
    library not loaded, with the reason. It needs no restart and works where MCP is blocked.
    - **hoist-react listed:** Hoist Docs works.
-   - **`core` under "Not loaded"** with "has no docs-index artifact": expected for hoist-core
-     before v45. Otherwise the reason names the Maven problem. Behind a mirror or proxy, add the
-     settings from Phase 3A, step 6, and run the script again.
+   - **`core` under "Not loaded"** with "has no docs-index artifact": hoist-core is before v45,
+     which `@xh/hoist` v91 does not support. Otherwise the reason names the Maven problem. Behind
+     a mirror or proxy, add the settings from Phase 3A, step 6, and run the script again.
    - **A `hoistDocsLibraries` plugin under "Not loaded"** with "has no docs-index artifact": the
      plugin publishes no docs index. Remove it from `hoistDocsLibraries` and name it in the
      report. For another reason, keep the entry and surface the reason.
@@ -671,12 +679,12 @@ calls out the CLI fallback for MCP-blocked environments:
 - **Dependency:** [Added `@xh/hoist-docs` to `client-app` devDependencies | Already present]
 - **MCP entry:** [Written | Already present] [; replaced the `hoist-react` entry]
 - **Server check:** [Serves <libraries and versions from the ping script> | Failed: <reason>]
-- **Not loaded:** [None | <library and reason, e.g. hoist-core 44.1.0 ships no docs index>]
+- **Not loaded:** [None | <library and reason>]
 - **Client plugin docs:** [Listed in `hoistDocsLibraries`: <plugins> | Removed <plugins>: no docs index | No server-side client plugins]
 - **gradle.lockfile:** [Present | Missing: enable dependency locking, run `XH_CHECKOUTS=off ./gradlew dependencies --write-locks` (plus `-PrunHoistInline=false` if the build reads `runHoistInline`), and commit the lockfile]
 - **MCP runtime:** [Active (verified via ping) | Will activate on Claude Code restart, or remain dormant if the environment blocks MCP]
 - **Removed:** [<old launchers, entries and settings removed> | Nothing to remove]
-- **hoist-core:** [Served by Hoist Docs | Bundled hoist-core tools: installed / already installed / user deferred (hoist-core before v45)]
+- **hoist-core:** [Served by Hoist Docs | Unsupported version: @xh/hoist v91 requires hoist-core v45 -- raise `hoistCoreVersion`]
 
 {Bundled mode:}
 ### hoist-react

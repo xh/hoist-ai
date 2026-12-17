@@ -17,7 +17,7 @@ class UserListModel extends HoistModel {
     }
 
     override async doLoadAsync(loadSpec: LoadSpec) {
-        const users = await XH.fetchJson({url: 'api/users'});
+        const users = await XH.fetchJson({url: 'users'});
         runInAction(() => this.users = users);
     }
 }

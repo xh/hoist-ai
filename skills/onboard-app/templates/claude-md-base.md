@@ -64,7 +64,7 @@ directly. A linked model that implements `doLoadAsync` loads on mount.
 
 **HoistService.** Singleton services, installed during app init and accessed through `XH`:
 ```typescript
-XH.fetchJson({url: 'api/data'});            // FetchService alias
+XH.fetchJson({url: 'data'});                // FetchService alias. Adds the `/api/` prefix by default
 XH.getConf('featureFlag', false);            // ConfigService alias
 XH.getPref('pageSize', 50);                  // PrefService alias
 XH.<yourCustomService>.<yourMethodAsync>();  // Your app's services, registered during app init

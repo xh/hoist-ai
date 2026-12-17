@@ -537,9 +537,10 @@ opportunistic and safe to skip in environments that block MCP.
 **On v91 or later: Hoist Docs (always run, if the app uses it).** `Glob` for
 `**/onboard-app/templates/hoist-docs-ping.sh` and run it with `bash` from the project root. It
 starts the project's Hoist Docs server once, without MCP, and prints the versions it serves,
-with the reason for any library not loaded. Confirm it lists the upgraded `@xh/hoist` version.
-`core` under "Not loaded" is expected for hoist-core before v45. Interpret other results as in
-the onboard-app skill's Phase 5. Surface any errors before continuing.
+with the reason for any library not loaded. Confirm it lists the upgraded `@xh/hoist` version and
+hoist-core. If `core` is under "Not loaded" and hoist-core is before v45, Phase 3e missed a
+required bump: the app fails at startup. Interpret other results as in the onboard-app skill's
+Phase 5. Surface any errors before continuing.
 
 **Before v91: hoist-react CLI (universal, always run).** From `client-app/`, run:
 

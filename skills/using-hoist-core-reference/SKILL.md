@@ -17,7 +17,7 @@ It depends on `hoistCoreVersion` (in `gradle.properties`, or resolved through a 
 - **v39 to v44: the bundled tools.** A fat JAR (`io.xh:hoist-core-mcp`) serves an MCP server, `mcp__hoist-core__hoist-core-*`, and the CLI launchers `./bin/hoist-core-docs` and `./bin/hoist-core-symbols`, installed by the `installHoistCoreTools` Gradle task. See [Bundled tools (hoist-core v39 to v44)](#bundled-tools-hoist-core-v39-to-v44).
 - **Before v39:** no tools. Recommend `/xh:hoist-upgrade`.
 
-An app can mix them. On hoist-react v91 or later with hoist-core v44, Hoist Docs serves hoist-react only (`hoist-ping` says why), and the bundled tools still serve hoist-core. The reverse is not supported: hoist-core v45 requires hoist-react v91, so an app on an earlier hoist-react has no hoist-core tools. Recommend `/xh:hoist-upgrade`.
+hoist-react v91 and hoist-core v45 require each other, so an app must upgrade both together. On hoist-react v91 or later with an earlier hoist-core, the app fails at startup: tell the user to raise `hoistCoreVersion` to v45 or later. On hoist-core v45 with an earlier hoist-react, the app has no hoist-core tools: recommend `/xh:hoist-upgrade`.
 
 Use whichever tools are in your tool context. If both are, prefer `mcp__hoist-docs__*` when its `hoist-ping` lists `core`.
 
@@ -34,7 +34,7 @@ Use whichever tools are in your tool context. If both are, prefer `mcp__hoist-do
 | Get symbol details | `mcp__hoist-docs__hoist-get-symbol` with `library: "core"` | `mcp__hoist-core__hoist-core-get-symbol` | `./bin/hoist-core-symbols symbol <name>` |
 | List class members | `mcp__hoist-docs__hoist-get-members` with `library: "core"` | `mcp__hoist-core__hoist-core-get-members` | `./bin/hoist-core-symbols members <name>` |
 
-Always pass `library: "core"` to the Hoist Docs tools for server code. Unscoped, they search hoist-react too, and some names exist in both: `Timer`, `Filter` and `Cache` among them. The client class compiles nowhere near a Groovy service, but its docs can look plausible. If a result says the name also exists in another library, check that you have the hoist-core one.
+Always pass `library: "core"` to the Hoist Docs tools for server code. Unscoped, they search hoist-react too, and some names exist in both: `Timer`, `Filter` and `ConfigService` among them. The client class compiles nowhere near a Groovy service, but its docs can look plausible. If a result says the name also exists in another library, check that you have the hoist-core one.
 
 ## Workflow
 
@@ -65,7 +65,7 @@ Shown for Hoist Docs. With the bundled tools, use the matching `mcp__hoist-core_
 ## Common pitfalls
 
 - **Hand-rolling caching.** hoist-core ships `Cache`, `CachedValue`, and `Timer`. Search for them before writing your own.
-- **Guessing controller render helpers.** `BaseController` provides `renderJSON`, `renderJSONP`, exception handling, and identity support. Look it up via `get-members` instead of using raw Grails `render`.
+- **Guessing controller render helpers.** `BaseController` provides `renderJSON`, `renderSuccess`, `parseRequestJSON`, exception handling, and identity support. Look it up via `get-members` instead of using raw Grails `render`.
 - **Mistaking ClusterService for raw Hazelcast.** hoist-core wraps cluster operations in `ClusterService` with conventions for monitoring, replication, and identity. Use it through that wrapper.
 - **Stomping on the cluster boundary.** Some `Cache` configurations are local; some are distributed. Read the Cache docs and use the right form.
 - **Falling back to reading framework source.** If the reference tools answer the question, prefer them - they expose Groovydoc and annotations more cleanly than reading source. Read the source only as a last resort.
