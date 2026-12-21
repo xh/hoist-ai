@@ -87,6 +87,12 @@
 #                          detected set: `.env`, `.claude/settings.local.json`, any gitignored
 #                          toolchain config, and every gitignored file that matches a pattern
 #                          in the repo's `.worktreeinclude` (node_modules is never searched).
+#                          When `.env` is a symlink, the set also has every gitignored
+#                          `.env.<env>` file in the repo root, so the worktree can switch
+#                          environments. Backups such as `.env.uat.bak` stay behind.
+#                          A symlink is copied as a link, and a gitignored file it points at in
+#                          the repo is added to the set. An absolute link into the repo is
+#                          pointed at the worktree's copy instead.
 #                          Absent files, files tracked on the branch, and files already in the
 #                          worktree are skipped, so a re-run never overwrites edits.
 #   --enable-plugin <id>   Claude Code plugin to enable in the worktree's own
@@ -238,9 +244,33 @@ ref_grep() {
 
 is_ignored() { [[ -f "$REPO/$1" ]] && git -C "$REPO" check-ignore -q -- "$1"; }
 
+# Print the repo path of the file that the symlink local <rel> points at, or nothing if that file
+# is outside the repo or missing. Handles relative links and absolute links written through a
+# path that is not canonical, such as a symlinked parent folder.
+link_target_in_repo() {
+    local rel="$1" target dir
+    target="$(readlink "$REPO/$rel")"
+    [[ "$target" == /* ]] || target="$REPO/$(dirname "$rel")/$target"
+    dir="$(cd "$(dirname "$target")" 2>/dev/null && pwd -P)" || return 0
+    [[ "$dir/" == "$REPO"/* ]] || return 0
+    dir="${dir#"$REPO"}"; dir="${dir#/}"
+    echo "${dir:+$dir/}$(basename "$target")"
+}
+
 detect_locals() {
-    local rel f
+    local rel f t i=0
     for rel in "${DEFAULT_LOCALS[@]}"; do add_local "$rel"; done
+
+    # Some apps keep one gitignored file per environment, such as `.env.uat`, and point a `.env`
+    # symlink at the active one. Copy every such file, so the worktree can switch too. A name
+    # with a second dot or a trailing `~`, such as `.env.uat.bak`, is a backup and stays behind.
+    if [[ -L "$REPO/.env" ]]; then
+        for f in "$REPO"/.env.*; do
+            f="${f#"$REPO"/}"
+            case "${f#.env.}" in *.*|*~) continue ;; esac
+            if is_ignored "$f"; then add_local "$f"; fi
+        done
+    fi
 
     # A gitignored toolchain config exists only in the main checkout, so copy it.
     for f in $MISE_FILES .envrc; do
@@ -257,6 +287,17 @@ detect_locals() {
                      -- . ':(exclude,glob)**/node_modules/**' \
                      | git -C "$REPO" check-ignore --stdin || true)
     fi
+
+    # A symlink local is useless without the file it points at. Add that file when it is
+    # gitignored in the repo, whatever its name. The loop also follows a link to a link.
+    while [[ $i -lt ${#LOCALS[@]} ]]; do
+        rel="${LOCALS[$i]}"
+        if [[ -L "$REPO/$rel" ]]; then
+            t="$(link_target_in_repo "$rel")"
+            if [[ -n "$t" ]] && is_ignored "$t"; then add_local "$t"; fi
+        fi
+        i=$((i + 1))
+    done
 }
 
 detect_toolchains() {
@@ -491,7 +532,7 @@ plan_sync() {
 # ---------------------------------------------------------------------------
 
 main() {
-    local self tc spec id rel step dir pm task result src dst tool templates
+    local self tc spec id rel step dir pm task result src dst tool templates link
 
     self="$(self_dir)"
 
@@ -745,13 +786,31 @@ main() {
                 continue
             fi
             # Never overwrite. On a re-run, the worktree's copy may hold edits.
-            if [[ -e "$DEST/$rel" ]]; then
+            if [[ -e "$DEST/$rel" || -L "$DEST/$rel" ]]; then
                 echo "    kept   $rel (already in the worktree)"
                 continue
             fi
             mkdir -p "$DEST/$(dirname "$rel")"
-            cp -p "$REPO/$rel" "$DEST/$rel"
-            echo "    copied $rel"
+            # Recreate a symlink as the same link, as git does for a tracked one. A relative
+            # link such as `.env -> .env.uat` then points at the worktree's own copy. An
+            # absolute link into the main checkout is moved to the worktree, so the two never
+            # share a file.
+            if [[ -L "$REPO/$rel" ]]; then
+                link="$(readlink "$REPO/$rel")"
+                src="$(link_target_in_repo "$rel")"
+                if [[ "$link" == /* && -n "$src" ]]; then link="$DEST/$src"; fi
+                ln -s "$link" "$DEST/$rel"
+                echo "    linked $rel -> $link"
+            else
+                cp -p "$REPO/$rel" "$DEST/$rel"
+                echo "    copied $rel"
+            fi
+        done
+        # Check links after the loop: a link's target may be a local copied after it.
+        for rel in "${LOCALS[@]}"; do
+            if [[ -L "$DEST/$rel" && ! -e "$DEST/$rel" ]]; then
+                echo "    WARNING: $rel links to $(readlink "$DEST/$rel"), which is missing in the worktree." >&2
+            fi
         done
     fi
 

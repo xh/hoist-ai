@@ -121,6 +121,12 @@ plan shows a wrong fact. Run the script with `--help` for the full contract.
 If a repo always needs extra locals, suggest a `.worktreeinclude` file in the repo root. It uses
 gitignore syntax. The script copies each gitignored file that matches it, as Claude Code does.
 
+Some apps keep one gitignored env file per environment, such as `.env.uat` and `.env.dev`, and
+point a `.env` symlink at the active one. When `.env` is a symlink, the script copies every
+gitignored `.env.<env>` file in the repo root and recreates the link. Backups such as
+`.env.uat.bak` stay behind. The worktree starts on the same environment and can switch with
+`ln -sfn .env.<env> .env`. No `.worktreeinclude` is needed.
+
 The script runs `mise trust` in each new worktree. If the user wants to skip that trust for
 worktrees made some other way, they can add the worktrees folder to mise's
 `trusted_config_paths`. Name the tradeoff: mise then trusts any config under that folder,

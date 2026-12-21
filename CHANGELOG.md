@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.19.0 - 2026-12-21
+
+* `setup-worktree`: supports per-environment env files. When `.env` is a symlink, a new worktree
+  gets the same link and every gitignored `.env.<env>` file, so it can switch environments.
+  Backups such as `.env.uat.bak` stay behind. Other gitignored symlinks are copied as links, with
+  the file they point at.
+
 ## 1.18.1 - 2026-12-16
 
 * `onboard-app`: corrects the Hoist code samples and guidance in the generated CLAUDE.md.

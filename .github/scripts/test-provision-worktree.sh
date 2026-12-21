@@ -202,6 +202,47 @@ run --repo "$T/app" --branch r2 --dry-run
 ! grep -q 'node_modules' <<<"$ERR" && grep -q 'secrets/a.key' <<<"$ERR" && ok "R2 node_modules skipped" || bad "R2: $ERR"
 echo 'secrets/*.key' > "$T/app/.worktreeinclude"
 
+# R2b. A symlinked .env brings every gitignored .env.<env> file, with no .worktreeinclude, and
+# leaves backups behind. A relative link stays relative. An absolute link into the repo moves to
+# the worktree, even through a symlinked folder. A link that leaves the repo breaks and warns.
+( cd "$T/app"; printf '.env.*\n!.env.template\n' >> .gitignore; echo T > .env.template
+  git add .gitignore .env.template; git commit -qm envs
+  mv .env "$T/env.bak"; echo U > .env.uat; echo D > .env.dev; ln -s .env.uat .env
+  echo B > .env.pre-split.bak; echo B > .env.uat~; ln -s "$T/app" "$T/applink"
+  ln -s "$T/applink/.env.dev" .env.abs; echo S > "$T/shared.env"; ln -s ../shared.env .env.gone )
+run --repo "$T/app" --branch r2b --skip deps --skip gradle
+RW="$T/app-worktrees/r2b"
+[[ $RC -eq 0 && -L "$RW/.env" && "$(readlink "$RW/.env")" == .env.uat && "$(cat "$RW/.env")" == U ]] \
+  && ok "R2b symlinked .env stays a relative link" || bad "R2b link rc=$RC $ERR"
+[[ -f "$RW/.env.dev" && ! -L "$RW/.env.uat" ]] && ! grep -q 'env.template' <<<"$ERR" \
+  && ok "R2b env files copied, tracked template skipped" || bad "R2b files: $ERR"
+[[ ! -e "$RW/.env.pre-split.bak" && ! -e "$RW/.env.uat~" ]] && ok "R2b backups left behind" \
+  || bad "R2b backups copied"
+[[ "$(readlink "$RW/.env.abs")" == "$RW/.env.dev" ]] && ok "R2b absolute link moved to worktree" \
+  || bad "R2b abs: $(readlink "$RW/.env.abs")"
+grep -Eq '^ *WARNING: .env.gone links to ../shared.env' <<<"$ERR" && ok "R2b dangling link warns" || bad "R2b warn: $ERR"
+run --repo "$T/app" --branch r2b --skip deps --skip gradle
+[[ $RC -eq 0 ]] && grep -q 'kept   .env.gone' <<<"$ERR" && ok "R2b re-run keeps dangling link" || bad "R2b rerun rc=$RC $ERR"
+git -C "$T/app" worktree remove --force "$RW"
+( cd "$T/app"; rm -f .env .env.abs .env.gone .env.uat .env.dev .env.pre-split.bak .env.uat~ \
+    "$T/shared.env" "$T/applink"; mv "$T/env.bak" .env )
+
+# R2c. A symlinked .env brings its gitignored target, whatever the target's name.
+( cd "$T/app"; mv .env "$T/env.bak"; echo conf/ >> .git/info/exclude; mkdir conf
+  echo C > conf/uat; ln -s conf/uat .env )
+run --repo "$T/app" --branch r2c --skip deps --skip gradle
+RW="$T/app-worktrees/r2c"
+[[ $RC -eq 0 && "$(cat "$RW/.env" 2>/dev/null)" == C ]] && ok "R2c link target copied by name" \
+  || bad "R2c rc=$RC $ERR"
+git -C "$T/app" worktree remove --force "$RW"
+( cd "$T/app"; rm -rf .env conf; mv "$T/env.bak" .env )
+
+# R2d. A plain .env brings no .env.* files.
+echo D > "$T/app/.env.dev"
+run --repo "$T/app" --branch r2d --dry-run
+! grep -q '.env.dev' <<<"$ERR" && ok "R2d plain .env adds no env files" || bad "R2d: $ERR"
+rm -f "$T/app/.env.dev"
+
 # R3. Re-run adopts when a tag shares the branch name.
 git -C "$T/app" tag feature/foo origin/main
 run --repo "$T/app" --branch feature/foo
