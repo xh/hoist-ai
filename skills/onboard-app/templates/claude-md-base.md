@@ -6,7 +6,7 @@ This is a Hoist application built on `@xh/hoist` (hoist-react) and `hoist-core`.
 
 ### hoist-react (client-side)
 
-Read the Architecture Primer below. Then use the Hoist reference tools, described under Hoist Reference Skills, for full documentation on any topic. The `using-hoist-react-reference` skill loads itself when you author Hoist code and routes you to them.
+Read the Architecture Primer below. Then use the Hoist reference tools, described under Hoist Reference Skills, for full documentation on any topic. The `using-hoist-reference` skill loads itself when you write Hoist code and routes you to them.
 
 #### Architecture Primer
 
@@ -85,11 +85,9 @@ navigation (`navigate`, `appendRoute`), and app state (`appState`, `darkTheme`).
 
 ## Hoist Reference Skills
 
-The `xh` Claude Code plugin ships two reference skills: `using-hoist-react-reference` and
-`using-hoist-core-reference`. They load themselves when you are about to author Hoist code or ask
-for orientation. Each one routes you to the right reference tool. The hoist-core skill also
-loads on a request to install, upgrade or remove the hoist-core tools. You do not need to
-invoke them.
+The `xh` Claude Code plugin ships the `using-hoist-reference` skill. It loads itself when you are
+about to write Hoist code, client or server, or ask how Hoist works. It routes you to the
+reference tools below. You do not need to invoke it.
 
 The shared `.claude/settings.json` enables XH's `xh@hoist-ai` plugin, but enabling does not
 install it. Each developer should install it once per machine at user scope, which covers every
@@ -97,7 +95,16 @@ repo and worktree and auto-updates. If no `xh:` skills appear in your available 
 developer the plugin is missing and give them the command
 `claude plugin install xh@hoist-ai --scope user`. Offer to run it for them.
 
-{{REFERENCE_TOOLS}}
+The tools come from Hoist Docs: one MCP server, `hoist-docs` in `.mcp.json`, run from the
+`@xh/hoist-docs` dev dependency of `client-app`. It answers for the Hoist versions this app has
+installed, for hoist-react, hoist-core and any other Hoist library that ships docs. Its tools are
+`mcp__hoist-docs__*`. Pass `library: "react"` for client code and `library: "core"` for server
+code: some names, such as `Timer`, exist in both. After a Hoist upgrade, restart Claude Code so
+the server reads the new versions.
+
+If MCP is blocked or the server is not running, read the docs that ship with hoist-react under
+`client-app/node_modules/@xh/hoist/docs/`, and its package READMEs. If the tools are missing, run
+`/xh:onboard-app` to configure them.
 
 ### hoist-core (server-side)
 
@@ -108,8 +115,8 @@ developer the plugin is missing and give them the command
 - Dev server: `xh-server`. See Commands
 - Production build: `./gradlew war`
 
-For server-side work, the `using-hoist-core-reference` skill routes you to the hoist-core
-reference tools described under Hoist Reference Skills.
+For server-side work, use the reference tools described under Hoist Reference Skills, with
+`library: "core"`.
 
 The hoist-core docs are also on GitHub at https://github.com/xh/hoist-core.
 

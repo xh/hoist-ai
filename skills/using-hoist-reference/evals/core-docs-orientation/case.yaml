@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: core-docs-orientation
+expected_outcome: |
+  The agent invokes the skill, queries the docs index, and surfaces the relevant README locations.

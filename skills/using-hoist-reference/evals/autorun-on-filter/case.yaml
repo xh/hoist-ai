@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: autorun-on-filter
+expected_outcome: |
+  The agent invokes the skill, looks up addAutorun/addReaction on HoistBase, and shows correct usage.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: skip-plain-spring-endpoint
+expected_outcome: |
+  The agent does NOT invoke the using-hoist-reference skill. This is plain Spring with no hoist-core imports.
+context:
+  scaffold_script: place-files.sh

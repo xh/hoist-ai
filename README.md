@@ -5,10 +5,9 @@ Claude Code plugin for AI-augmented Hoist application development, by
 
 ## What It Provides
 
-- **MCP Servers** - onboarding adds the Hoist reference MCP server to your project's `.mcp.json`.
-  It gives Claude access to Hoist docs and API lookups. From `@xh/hoist` v91 that is
-  [Hoist Docs](https://github.com/xh/hoist-docs) (`@xh/hoist-docs`), one server for hoist-react
-  and hoist-core. Earlier versions use the servers bundled with hoist-react and hoist-core.
+- **MCP Server** - onboarding adds [Hoist Docs](https://github.com/xh/hoist-docs)
+  (`@xh/hoist-docs`) to your project's `.mcp.json`. It gives Claude access to Hoist docs and API
+  lookups, for hoist-react and hoist-core.
 - **Skills** - project onboarding, version upgrades, worktree setup, dev servers, a house writing
   style, and Hoist API reference for AI agents (see [Available Skills](#available-skills) below).
 - **Tool Pre-Approval** - each skill pre-approves the MCP tools it calls while it runs. To
@@ -17,9 +16,9 @@ Claude Code plugin for AI-augmented Hoist application development, by
 ## Requirements
 
 - [Claude Code](https://claude.com/code) CLI installed and authenticated.
-- `@xh/hoist` installed in your project's `node_modules`. From v91, onboarding adds the
-  `@xh/hoist-docs` dev dependency, which provides the MCP server. Before v91, `@xh/hoist`
-  provides it.
+- `@xh/hoist` v91 or later, with hoist-core v45 or later. Onboarding adds the `@xh/hoist-docs`
+  dev dependency, which provides the MCP server. For an older app, run `/xh:hoist-upgrade`
+  first.
 
 ## Installation
 
@@ -80,8 +79,8 @@ This will:
 3. Declare the plugin in `.claude/settings.json`, with auto-update on, so teammates get it. It
    also allows the plugin's skills, and checks that this machine installs it at user scope.
 4. Generate or merge a CLAUDE.md with Hoist conventions (after your confirmation).
-5. Verify the reference tools: on v91 and later, by starting Hoist Docs once and listing the
-   versions it serves.
+5. Remove the reference tools that came before Hoist Docs, if the project still has them.
+6. Verify Hoist Docs: start it once and list the versions it serves.
 
 ## Available Skills
 
@@ -93,8 +92,7 @@ This will:
 | Dev Servers | `/xh:dev-servers` | Rules for an app's dev servers and local library checkouts, through `xh-server` and `xh-checkouts` from the `@xh/hoist-cli` npm package. Loads itself when an agent is about to start, stop, restart or check them |
 | Clear Writing | `/xh:clear-writing` | House style for CHANGELOG entries, PR descriptions, docs, and comments |
 | Right Size | `/xh:right-size` | Weighs the complexity a change adds against the cases it covers, and offers a menu from simplest to most complete. Loads itself when you ask whether a change is as simple as it can be, or say it feels over-engineered |
-| hoist-react reference | `/xh:using-hoist-react-reference` | Routes Hoist React questions to the docs and TypeScript API tools. Loads itself when you write Hoist code |
-| hoist-core reference | `/xh:using-hoist-core-reference` | Routes hoist-core questions to its docs and symbol tools. Loads itself when you write Grails/Groovy code, and installs or removes the bundled tools of hoist-core v39 to v44 |
+| Hoist reference | `/xh:using-hoist-reference` | Routes hoist-react and hoist-core questions to the Hoist Docs tools. Loads itself when you write Hoist code, client or server |
 
 ### Worktrees without an agent
 
@@ -117,12 +115,11 @@ the highest version under `~/.claude/plugins/cache/hoist-ai/xh/`. That layout be
 Code and can change. Do not call the copy in `~/.claude/plugins/marketplaces/hoist-ai/`: that
 clone tracks `main`, so it can run ahead of the installed version.
 
-The script uses the caller's `PATH` and `JAVA_HOME`. A hook or editor process often skips the
-login shell, so set both before you call the script. Do not capture stdout through an
+The script uses the caller's `PATH`. A hook or editor process often skips the login shell, so set
+it before you call the script. Do not capture stdout through an
 interactive shell such as `zsh -ilc`: terminal integrations can write escape codes to stdout.
 
-Outside a Hoist repo, the script still copies locals and installs dependencies. It skips the
-Hoist steps. To copy extra gitignored files, add a `.worktreeinclude` file with gitignore
+The script works in any git repo. To copy extra gitignored files, add a `.worktreeinclude` file with gitignore
 patterns to the repo root.
 
 ## Project-Level Setup
@@ -157,8 +154,7 @@ skills, such as `Skill(xh:clear-writing)`. Claude Code has no rule that matches 
 plugin, so each skill needs its own entry. Run `/xh:onboard-app` again after an update that adds a
 skill.
 
-A plugin cannot grant permissions. To stop prompts, add the Hoist tools to the same file. From
-`@xh/hoist` v91, with Hoist Docs:
+A plugin cannot grant permissions. To stop prompts, add the Hoist Docs tools to the same file:
 
 ```json
 {
@@ -169,42 +165,18 @@ A plugin cannot grant permissions. To stop prompts, add the Hoist tools to the s
 }
 ```
 
-Before v91, with the tools bundled with hoist-react and hoist-core:
-
-```json
-{
-  "enabledMcpjsonServers": ["hoist-react", "hoist-core"],
-  "permissions": {
-    "allow": [
-      "mcp__hoist-react__*",
-      "mcp__hoist-core__*",
-      "Bash(npx hoist-docs:*)",
-      "Bash(npx hoist-ts:*)",
-      "Bash(./bin/hoist-docs:*)",
-      "Bash(./bin/hoist-ts:*)",
-      "Bash(./bin/hoist-core-docs:*)",
-      "Bash(./bin/hoist-core-symbols:*)",
-      "Bash(./bin/hoist-core-mcp:*)",
-      "Bash(./gradlew installHoistCoreTools:*)"
-    ]
-  }
-}
-```
-
 ## MCP Tools
 
-Once onboarding has configured a project, these MCP tools are available. With Hoist Docs
-(`@xh/hoist` v91 and later) they are `mcp__hoist-docs__*`, and serve hoist-react, hoist-core and
-Hoist Chat Kit: pass `library: "react"`, `"core"` or `"chat-kit"` to scope a call. Before v91,
-hoist-react's are `mcp__hoist-react__*`, and hoist-core's (v39 to v44) are
-`mcp__hoist-core__hoist-core-*`.
+Once onboarding has configured a project, these MCP tools are available as
+`mcp__hoist-docs__*`. They serve hoist-react, hoist-core and Hoist Chat Kit. Pass
+`library: "react"`, `"core"` or `"chat-kit"` to scope a call.
 
 | Tool | Description |
 |------|-------------|
 | `hoist-ping` | Verify MCP server connectivity, and list the Hoist versions served |
 | `hoist-search-docs` | Search framework documentation by keyword |
 | `hoist-list-docs` | Browse available documentation by category |
-| `hoist-read-doc` | Read one document by ID (`@xh/hoist` v86+) |
+| `hoist-read-doc` | Read one document by ID |
 | `hoist-search-symbols` | Find classes, interfaces, types and their members |
 | `hoist-get-symbol` | Get detailed type signatures and JSDoc |
 | `hoist-get-members` | List members of a class or interface |

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: service-caching
+expected_outcome: |
+  The agent invokes the using-hoist-reference skill, looks up Cache or Timer in the reference tools, and proposes a method that uses them correctly.
+context:
+  scaffold_script: place-files.sh

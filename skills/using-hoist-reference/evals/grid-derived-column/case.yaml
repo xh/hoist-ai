@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: grid-derived-column
+expected_outcome: |
+  The agent invokes the using-hoist-reference skill, looks up the GridModel column config via the reference tools, and proposes a column definition with a sortable derived field.
+context:
+  scaffold_script: place-files.sh

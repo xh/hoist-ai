@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: skip-plain-spring-refactor
+expected_outcome: |
+  The agent does NOT invoke the using-hoist-reference skill.
+context:
+  scaffold_script: place-files.sh

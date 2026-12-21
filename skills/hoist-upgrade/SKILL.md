@@ -1,6 +1,6 @@
 ---
 name: hoist-upgrade
-description: Upgrade a Hoist app's `@xh/hoist` dependency across one or more major versions. Reads per-version upgrade guides, auto-applies mechanical code migrations, flags judgment calls, checks the hoist-react version-compatibility matrix and bumps `@xh/hoist-dev-utils` when the target version requires or recommends it, bumps `hoistCoreVersion` (and refreshes or removes the hoist-core MCP+CLI launchers), moves the app's agent tooling to Hoist Docs when it crosses v91, and produces a comprehensive upgrade report.
+description: Upgrade a Hoist app's `@xh/hoist` dependency across one or more major versions. Reads per-version upgrade guides, auto-applies mechanical code migrations, flags judgment calls, checks the hoist-react version-compatibility matrix and bumps `@xh/hoist-dev-utils` when the target version requires or recommends it, bumps `hoistCoreVersion`, moves the app's agent tooling to Hoist Docs when it crosses v91 and removes the tools that came before it, and produces a comprehensive upgrade report.
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, mcp__hoist-docs__hoist-ping, mcp__hoist-docs__hoist-search-docs, mcp__hoist-docs__hoist-list-docs, mcp__hoist-docs__hoist-read-doc, mcp__hoist-docs__hoist-get-symbol, mcp__hoist-docs__hoist-search-symbols, mcp__hoist-docs__hoist-get-members, mcp__hoist-react__hoist-ping, mcp__hoist-react__hoist-search-docs, mcp__hoist-react__hoist-list-docs, mcp__hoist-react__hoist-read-doc, mcp__hoist-react__hoist-get-symbol, mcp__hoist-react__hoist-search-symbols, mcp__hoist-react__hoist-get-members
 ---
 
@@ -369,11 +369,12 @@ version. Do not use the MCP tools between the first install and that reconnect. 
 **Agent tooling at v91.** When a hop lands on v91 or later, and the app still uses the tools
 bundled with `@xh/hoist` (a `hoist-react` entry in `.mcp.json`, or `bin/hoist-docs` and
 `bin/hoist-ts` launchers), the v91 guide's "Switch Agents to Hoist Docs" step applies. Treat it
-as a mechanical change. `Glob` for `**/onboard-app/SKILL.md` and apply its Phase 3A, steps 1 to
-6, which add `@xh/hoist-docs`, write the `hoist-docs` entry, and remove the old entry, launchers
-and permissions. Ask the step 6 Maven question only if `build.gradle` resolves Hoist from a
-mirror. Also update `CLAUDE.md` and other agent docs that name the old tools, as in Phase 3j.
-Leave the bundled hoist-core tools to Phase 3e. If the app never had a `hoist-react` entry, do
+as a mechanical change. `Glob` for `**/onboard-app/SKILL.md` and apply its Phase 3 from
+**Add the dependency** through **Maven access for hoist-core's docs**. Those steps add
+`@xh/hoist-docs`, write the `hoist-docs` entry, and remove the old entry, launchers and
+permissions. Ask the Maven question only if `build.gradle` resolves Hoist from a mirror. Also
+fix the agent docs that name the old tools: follow **Agent docs** in
+`**/onboard-app/references/remove-old-tools.md`. Leave the bundled hoist-core tools to Phase 3e. If the app never had a `hoist-react` entry, do
 not add Hoist Docs unasked: list it under Next Steps instead.
 
 ### 3e. Check and bump hoist-core version
@@ -399,8 +400,7 @@ To bump:
 4. **Regenerate the Gradle lockfiles** if the app uses dependency locking (Phase 1). Gradle does
    not update a lockfile when a version changes. A raised version fails the build, and a lowered
    one passes and keeps the old version. Do this after every edit this hop makes to
-   `gradle.properties` or `build.gradle`, including the snippet refresh or removal in step 5,
-   and before step 5 runs any Gradle task. From the project root:
+   `gradle.properties` or `build.gradle`, including the removal in step 5. From the project root:
    ```bash
    XH_CHECKOUTS=off ./gradlew dependencies --write-locks
    ```
@@ -414,32 +414,18 @@ To bump:
    and `buildscript-gradle.lockfile` in the hop commit. Do not edit a lockfile by hand. If the
    run fails, show the error and stop for the developer. For details, read the hoist-core
    "Dependency Locking" doc if the reference tools serve it.
-5. **Refresh or remove the hoist-core MCP+CLI launchers if they were previously installed.**
-   Check whether `bin/hoist-core-mcp` exists at the project root, `build.gradle` defines
-   `installHoistCoreTools`, or `.mcp.json` has a `hoist-core` entry.
-   - **New `hoistCoreVersion` v45 or later:** v45 publishes no `io.xh:hoist-core-mcp`, so
-     `installHoistCoreTools` fails. Do not run it. Remove the bundled tools: `Glob` for
-     `**/using-hoist-core-reference/SKILL.md` and follow **Removing the bundled tools**. It
-     edits `build.gradle`, so show the developer the change first. Hoist Docs serves hoist-core
-     from v45, once `@xh/hoist` is on v91 or later. Note the removal in the upgrade report.
-   - **New `hoistCoreVersion` below v45:** the launchers embed an absolute path to a
-     version-suffixed JAR (e.g. `hoist-core-mcp-{old}-all.jar`) and are now stale. If the new
-     version is v43 or later (Grails 8) and `build.gradle` has a
-     `// hoist-ai-snippet: hoist-core-install/v1` marker or none, refresh the install snippet
-     first. Follow "Refreshing a stale install snippet" in `using-hoist-core-reference`. The `v1`
-     snippet fails under Grails 8. Then re-run:
-     ```bash
-     ./gradlew installHoistCoreTools
-     ```
-     This refreshes the launchers to point at the new version's JAR. Verify with
-     `./bin/hoist-core-docs ping` (returns `hoist-core CLI is running.`). Note the refresh in
-     the upgrade report.
-6. **Surface the install-eligibility transition** if relevant. If the bumped `hoistCoreVersion`
-   is `>= 39.0` and below v45, AND `bin/hoist-core-mcp` does NOT exist (i.e., the install task
-   was never run here), the user is now eligible for the hoist-core MCP server +
-   `hoist-core-docs` / `hoist-core-symbols` CLI tools (introduced in v39.0). Add a "Next Steps"
-   item to the upgrade report: "Install the hoist-core MCP+CLI tools by running
-   `/xh:onboard-app` -- onboarding will detect the new eligibility and offer to install."
+5. **Remove the old hoist-core tools** when the new `hoistCoreVersion` is v45 or later. Check
+   whether `bin/hoist-core-mcp` exists at the project root, `build.gradle` defines
+   `installHoistCoreTools`, or `.mcp.json` has a `hoist-core` entry. v45 publishes no
+   `io.xh:hoist-core-mcp`, so `installHoistCoreTools` fails. Do not run it. `Glob` for
+   `**/onboard-app/references/remove-old-tools.md` and follow **hoist-core tools**. It edits
+   `build.gradle`, so show the developer the change first. Hoist Docs serves hoist-core from
+   v45, once `@xh/hoist` is on v91 or later. Note the removal in the upgrade report.
+
+   If the new version is before v45 and the tools exist, leave them. Their launchers point at
+   the old version's JAR. Re-running `./gradlew installHoistCoreTools` refreshes them, but this
+   skill does not maintain these tools. Note under Next Steps that Hoist Docs replaces them at
+   `@xh/hoist` v91 and hoist-core v45.
 
 ### 3f. Check and bump hoist-dev-utils version
 
@@ -566,16 +552,6 @@ After 'continue': call `hoist-ping` on that server (`mcp__hoist-docs__hoist-ping
 `mcp__hoist-react__hoist-ping`) to confirm. After 'skip', or if the ping fails or the tool isn't
 in your context, proceed without error -- the check above is sufficient.
 
-**hoist-core CLI (only if launchers were refreshed in Phase 3e).** If Phase 3e re-ran
-`installHoistCoreTools`, run:
-
-```bash
-./bin/hoist-core-docs ping
-```
-
-Expect `hoist-core CLI is running.` This confirms the refresh produced working launchers
-pointing at the new JAR. Surface any errors before continuing.
-
 ### 2. TypeScript compilation
 
 Run from `client-app/`:
@@ -681,14 +657,13 @@ when they don't apply.
 - Hoist Docs server check (v91+): {serves <versions> | error | N/A}
 - hoist-react CLI (`npx hoist-docs index`, before v91): {ok | error | N/A}
 - MCP reconnect: {reconnected | restart needed | skipped | failed}
-- hoist-core CLI (if launchers refreshed): {ok | error | N/A}
 
 ### hoist-core Changes
 {Include only if hoistCoreVersion was bumped.}
 
 - {old} -> {new}, the newest compatible release (minimum {min}, from {hop or guide reference})
 - Gradle lockfiles: {regenerated, hoist-core locked at {new} | no dependency locking | failed: {error}}
-- Launchers: {refreshed via installHoistCoreTools, ping verified | removed (v45+ is served by Hoist Docs) | not previously installed -- skipped}
+- Old hoist-core tools: {removed (v45+ is served by Hoist Docs) | left in place (before v45) | not installed}
 - {If significant server-side code was detected in Phase 1, add a one-line note that
   server-side review is recommended.}
 
@@ -730,9 +705,9 @@ when they don't apply.
       https://github.com/xh/hoist-dev-utils/blob/master/README.md#changelog-fragments
 {Include if the app is on v91+ and has no `hoist-docs` entry in `.mcp.json`:}
 - [ ] Set up Hoist Docs, the agent reference tools for v91 and later: run `/xh:onboard-app`
-{Include if hoistCoreVersion >= 39.0 and below v45 AND bin/hoist-core-mcp does NOT exist:}
-- [ ] Install the hoist-core MCP+CLI tools now that you're eligible (>= v39.0):
-      run `/xh:onboard-app` -- it will detect the new eligibility and offer to install
+{Include if hoistCoreVersion is below v45 and the old hoist-core tools exist:}
+- [ ] Finish the move to `@xh/hoist` v91 and hoist-core v45, where Hoist Docs replaces the old
+      hoist-core tools. Until then, `./gradlew installHoistCoreTools` refreshes their launchers.
 {Include if the app has no Gradle dependency locking:}
 - [ ] Turn on Gradle dependency locking, which XH recommends for all Hoist apps. See the
       hoist-core "Dependency Locking" doc.

@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.0.0 - 2026-12-21
+
+The plugin now supports only Hoist Docs, the reference MCP server for `@xh/hoist` v91 and
+hoist-core v45. Run `/xh:hoist-upgrade` on an older app.
+
+* New `using-hoist-reference` skill replaces `using-hoist-react-reference` and
+  `using-hoist-core-reference`. It covers client and server code through the Hoist Docs tools,
+  and leaves search and read steps to the server's own instructions.
+* `onboard-app`: requires `@xh/hoist` v91. It no longer sets up the hoist-react MCP server, the CLI
+  launchers, or the hoist-core tools JAR. It still removes those tools from a project, and
+  rewrites the old skill names and permissions in an existing project.
+* `hoist-upgrade`: no longer refreshes or installs the hoist-core tools. It removes them when an
+  upgrade reaches hoist-core v45.
+* `setup-worktree`: drops the launcher and Gradle tooling steps, with the `--gradle-task` flag and
+  the `gradle` and `launchers` values of `--skip`. It no longer needs `JAVA_HOME`.
+
 ## 1.19.0 - 2026-12-21
 
 * `setup-worktree`: supports per-environment env files. When `.env` is a symlink, a new worktree

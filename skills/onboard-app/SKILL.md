@@ -1,7 +1,7 @@
 ---
 name: onboard-app
-description: Configure and verify AI setup for a Hoist project. Detects project type, generates CLAUDE.md, configures the Hoist reference tools (the Hoist Docs MCP server from @xh/hoist v91, or the tools bundled with earlier versions), and verifies them in the current environment.
-allowed-tools: Read, Glob, Grep, Bash, Write, Edit, mcp__hoist-docs__*, mcp__hoist-react__*, mcp__hoist-core__*
+description: Configure and verify AI setup for a Hoist project. Detects project type, generates CLAUDE.md, configures the Hoist Docs MCP server for @xh/hoist v91 and later, removes the reference tools that came before it, and verifies Hoist Docs in the current environment.
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit, mcp__hoist-docs__*
 ---
 
 # Hoist Project Onboarding
@@ -118,21 +118,18 @@ a React/TypeScript frontend in `client-app/`. Key locations:
    If no tsconfig can be read, use the installed `@xh/hoist` major from step 2: v88 or later is
    TC39, earlier is legacy.
 <!-- legacy-api:end -->
-9. **Detect the reference tooling.** It picks the setup in Phase 3 and the tooling section of
-   the generated CLAUDE.md:
-   - **Hoist Docs** if `client-app/node_modules/@xh/hoist/package.json` has a `hoistDocs` key,
-     which `@xh/hoist` v91 and later carry. If dependencies are not installed, use the version
-     from step 2: v91 or later is Hoist Docs. One MCP server, `hoist-docs`, from the
-     `@xh/hoist-docs` dev dependency, serves hoist-react, hoist-core (from v45) and Hoist Chat
-     Kit. hoist-react ships no MCP server or CLI from v91.
-   - **Bundled** otherwise: `@xh/hoist`'s own MCP server (v82 and later) and CLI, and hoist-core's
-     fat JAR tools (v39 to v44).
+9. **Check for Hoist Docs.** `@xh/hoist` v91 and later carry a `hoistDocs` key in
+   `client-app/node_modules/@xh/hoist/package.json`. If dependencies are not installed, use the
+   version from step 2. One MCP server, `hoist-docs`, from the `@xh/hoist-docs` dev dependency,
+   serves hoist-react, hoist-core (from v45) and Hoist Chat Kit. Before v91 the app has no Hoist
+   Docs, and this skill does not set up the older tools: Phase 2 stops and recommends
+   `/xh:hoist-upgrade`.
 
-   Also record what the project already has: a `hoist-docs`, `hoist-react` or `hoist-core` entry
-   in `.mcp.json`, `@xh/hoist-docs` in `client-app/package.json`, the `bin/hoist-docs` and
-   `bin/hoist-ts` launchers, `bin/hoist-core-mcp`, and `installHoistCoreTools` in `build.gradle`.
-   In Hoist Docs mode, the `hoist-react` entry and the `bin/hoist-docs` and `bin/hoist-ts`
-   launchers are broken leftovers. With hoist-core v45 or later, so are the hoist-core tools.
+   Also record what the project already has: a `hoist-docs` entry in `.mcp.json` and
+   `@xh/hoist-docs` in `client-app/package.json`. Record any tools from before Hoist Docs too: a
+   `hoist-react` or `hoist-core` entry in `.mcp.json`, the `bin/hoist-docs` and `bin/hoist-ts`
+   launchers, `bin/hoist-core-mcp`, and `installHoistCoreTools` in `build.gradle`. They are
+   broken leftovers, and Phases 3 and 3.5 remove them.
 
 ## Phase 2: Present Findings
 
@@ -143,7 +140,7 @@ Display a summary of what was detected:
 
 - **@xh/hoist (hoist-react):** v[version] [(direct | via [plugin name])] [(canary: tracks `next`)] ([up to date | upgrade available: v[latest]])
 - **Decorators:** [TC39 | legacy]
-- **Reference tools:** [Hoist Docs (@xh/hoist v91+) | bundled with @xh/hoist and hoist-core]
+- **Hoist Docs:** [Configured | Not configured] [; old tools to remove: <list>]
 - **hoist-core:** v[version] [(direct | via [plugin name])]
 - **Client plugins:** [None detected | See table below]
 - **Existing CLAUDE.md:** [Yes -- merge needed | No -- will create fresh]
@@ -172,19 +169,13 @@ Then list the planned actions:
 
 ```
 ### Planned Actions
-{Hoist Docs mode:}
 - [Add | Verify] `@xh/hoist-docs` as a `client-app` dev dependency
 - [Configure | Verify] the `hoist-docs` server in `.mcp.json` [, replacing the `hoist-react` entry]
 - [Remove the old `bin/hoist-docs` / `bin/hoist-ts` launchers (if present)]
 - [List the server-side client plugins in `hoistDocsLibraries` in `gradle.properties`]
-- [hoist-core v45+: remove the old hoist-core tools (if present; asks first, edits `build.gradle`)]
+- [Remove the old hoist-core tools (if present; asks first, edits `build.gradle`)]
 - [hoist-core before v45: unsupported with @xh/hoist v91+, the app fails at startup; raise
   `hoistCoreVersion` to v45 or later]
-{Bundled mode:}
-- [Configure | Verify] `.mcp.json` with hoist-react MCP server (if @xh/hoist v82+)
-- Detect whether hoist-core MCP+CLI tools are installed; if `hoistCoreVersion >= 39.0` and
-  they're not yet wired up, ask separately whether to install them (modifies `build.gradle`)
-{Both:}
 - [Add | Verify] the `xh@hoist-ai` plugin declaration in `.claude/settings.json`, with auto-update on
 - [Add | Verify] `Skill(xh:...)` permissions for the plugin's skills in `.claude/settings.json`
 - Check that this machine installs the plugin at user scope
@@ -193,43 +184,38 @@ Then list the planned actions:
 - Verify the reference tools in this environment
 ```
 
-If the installed `@xh/hoist` version is behind the latest stable release, add this section after
-the detection summary and BEFORE the "Proceed with setup?" confirmation:
-
-The Hoist MCP server is first available in `@xh/hoist` v82.0. If the installed version is
-below v82, the MCP server will not exist and the AI tooling will be significantly limited.
-
-If the installed version is **below v82**, show:
+If the installed `@xh/hoist` is before v91, show this and stop:
 
 ```
 ### Hoist Upgrade Required
 
-Your project is on @xh/hoist v[installed], but the Hoist MCP server requires v82.0 or later.
-Without it, AI tooling will be limited to the static conventions in CLAUDE.md -- no live
-framework documentation, API lookup, or symbol search will be available.
+Your project is on @xh/hoist v[installed]. The Hoist reference tools for agents, Hoist Docs,
+need @xh/hoist v91 or later, with hoist-core v45 or later. Without them, agents have no live
+framework docs, API lookup or symbol search.
 
-**Recommendation:** Run `/xh:hoist-upgrade` to upgrade before completing onboarding.
+**Next step:** run `/xh:hoist-upgrade`, then run `/xh:onboard-app` again.
 ```
 
-If the installed version is **v82+ but behind the latest stable release**, show:
+Do not configure anything for the older version. Skills cannot invoke other skills, so this is
+a handoff to the developer.
+
+If the installed version is v91 or later but behind the latest stable release, add this section
+after the detection summary and BEFORE the "Proceed with setup?" confirmation:
 
 ```
 ### Hoist Upgrade Available
 
 Your project is on @xh/hoist v[installed], but v[latest] is available.
-Newer versions include improved MCP server capabilities and AI tooling support. From v91, one
-MCP server, Hoist Docs, serves hoist-react and hoist-core together.
 
 **Recommendation:** Run `/xh:hoist-upgrade` to upgrade before completing onboarding.
 ```
 
-In either case, ask: **"Would you like to upgrade first? (yes = run /xh:hoist-upgrade, no = continue with current version)"**
+Then ask: **"Would you like to upgrade first? (yes = run /xh:hoist-upgrade, no = continue with
+current version)"**
 
-- If yes: Tell the developer to run `/xh:hoist-upgrade`. The onboarding skill should stop here
-  and instruct the developer to re-run `/xh:onboard-app` after the upgrade completes. (Skills
-  cannot invoke other skills directly -- this is a handoff.)
-- If no: Continue with onboarding as normal using the current version. If below v82, note that
-  the MCP server verification in Phase 5 will be skipped.
+- If yes: tell the developer to run `/xh:hoist-upgrade`, stop here, and tell them to run
+  `/xh:onboard-app` again after the upgrade.
+- If no: continue with onboarding on the current version.
 
 If the installed version is already up to date, skip the upgrade recommendation and proceed
 directly to:
@@ -238,16 +224,12 @@ Ask the user: **"Proceed with setup? (yes/no)"**
 
 Wait for the user to confirm before making any changes. Do NOT write any files until the user says yes.
 
-## Phase 3: Configure the Reference Tools
+## Phase 3: Configure Hoist Docs
 
 The MCP server must be configured at the project level (not via the plugin) because it runs from
 the project's own `node_modules`. A `.mcp.json` entry is harmless in environments where MCP is
 blocked: Claude Code simply won't connect to it, and the entry becomes functional automatically
 if the environment later permits MCP.
-
-Follow 3A in Hoist Docs mode, 3B in bundled mode (Phase 1, step 9).
-
-### 3A: Hoist Docs (@xh/hoist v91 and later)
 
 1. **Add the dependency.** If `client-app/package.json` does not list `@xh/hoist-docs` in
    `devDependencies`, add it with the detected package manager, from `client-app/`:
@@ -278,29 +260,16 @@ Follow 3A in Hoist Docs mode, 3B in bundled mode (Phase 1, step 9).
 ```
 
    Point at the package's own launcher, as above, not at `node_modules/.bin/hoist-docs`.
-3. **Remove the `hoist-react` entry** if `.mcp.json` has one. It runs
-   `@xh/hoist/bin/hoist-mcp.mjs`, which v91 no longer ships.
-4. **Remove the old hoist-react launchers.** If `bin/hoist-docs` or `bin/hoist-ts` exist, and
-   their second line is `# hoist-ai-launcher: hoist-react/...`, delete them. From v91 the
-   `bin/hoist-docs` launcher would start the Hoist Docs server instead of answering a query. If
-   either file lacks that stamp, leave it and name it in the Phase 6 report. If `.gitignore`
-   lists `bin/hoist-docs` or `bin/hoist-ts`, remove those lines.
-5. **Update settings that name the old server.** In `.claude/settings.json` and
-   `.claude/settings.local.json`, if present:
-   - In `enabledMcpjsonServers`, replace `hoist-react` with `hoist-docs`.
-   - In `permissions.allow`, replace `mcp__hoist-react__*` with `mcp__hoist-docs__*`, and remove
-     `Bash(npx hoist-docs:*)`, `Bash(npx hoist-ts:*)`, `Bash(./bin/hoist-docs:*)` and
-     `Bash(./bin/hoist-ts:*)`.
-
-   Do not add permissions the files did not grant before.
-6. **Maven access for hoist-core's docs.** Hoist Docs fetches hoist-core's docs index from Maven
+3. **Remove the old hoist-react tools** if Phase 1 found any. Follow **hoist-react tools** in
+   [references/remove-old-tools.md](references/remove-old-tools.md).
+4. **Maven access for hoist-core's docs.** Hoist Docs fetches hoist-core's docs index from Maven
    Central (releases) or Sonatype's snapshot repository (snapshots), once per version. If the
    app's `build.gradle` resolves Hoist from an organization's mirror instead, ask the developer
    for the mirror's URL and add it to the entry's `env`: `HOIST_DOCS_MAVEN_REPO`, and
    `HOIST_DOCS_MAVEN_SNAPSHOT_REPO` for snapshots. Credentials go in `HOIST_DOCS_MAVEN_USER`
    and `HOIST_DOCS_MAVEN_PASSWORD`, set in the developer's environment rather than the
    committed file. Behind an HTTP proxy, add `NODE_USE_ENV_PROXY=1`.
-7. **List the server-side client plugins.** Hoist Docs serves the docs index of each Grails
+5. **List the server-side client plugins.** Hoist Docs serves the docs index of each Grails
    library listed in `hoistDocsLibraries` in `gradle.properties`, at the version `gradle.lockfile`
    locks. Add the `group:artifact` of each server-side client plugin from Phase 1, step 3, with no
    version, comma-separated, and keep any entries already there:
@@ -318,43 +287,6 @@ Follow 3A in Hoist Docs mode, 3B in bundled mode (Phase 1, step 9).
    build reads `runHoistInline`, add `-PrunHoistInline=false`.
 
 Phase 5 checks the server without a restart. Claude Code connects to it after the next restart.
-
-### 3B: Bundled hoist-react MCP server (@xh/hoist v82 to v90)
-
-If the installed `@xh/hoist` version is v82.0 or later, configure the project's `.mcp.json` so
-the hoist-react MCP server launches automatically. In MCP-blocked environments, the parallel CLI
-surface (`./bin/hoist-docs`, `./bin/hoist-ts`) is the working path and is documented in the
-generated CLAUDE.md.
-
-1. Check if `.mcp.json` already exists at the project root.
-2. If it exists, read it and check whether a `hoist-react` entry is already present under
-   `mcpServers`. If so, skip this phase -- it's already configured.
-3. **Before writing anything**, confirm the binary exists at
-   `client-app/node_modules/@xh/hoist/bin/hoist-mcp.mjs`. If it does not, warn the user that
-   they need to run their package manager install from `client-app/` first, then re-run
-   onboarding.
-4. If `.mcp.json` exists but has no `hoist-react` entry, add it to the existing `mcpServers`
-   object. Preserve all other entries.
-5. If `.mcp.json` does not exist, create it with the following content:
-
-```json
-{
-  "mcpServers": {
-    "hoist-react": {
-      "type": "stdio",
-      "command": "node",
-      "args": [
-        "client-app/node_modules/@xh/hoist/bin/hoist-mcp.mjs"
-      ],
-      "env": {}
-    }
-  }
-}
-```
-
-Note: the MCP server will not be available until the next Claude Code restart after this file is
-written. Phase 5 will attempt to verify connectivity, but if this is a fresh configuration it
-may not be running yet.
 
 ## Phase 3.2: Declare the Plugin
 
@@ -416,97 +348,15 @@ on the `PATH`, skip this check and put the install command in the Phase 6 report
   command to run from each `projectPath`: `claude plugin uninstall xh@hoist-ai --scope local`. It
   also removes the entry.
 
-## Phase 3.5: hoist-core Tools
+## Phase 3.5: Remove the Old hoist-core Tools
 
-Which hoist-core tools apply depends on `hoistCoreVersion`:
+If `hoistCoreVersion` is before v45, skip this phase. `@xh/hoist` v91 requires hoist-core v45,
+and the app fails at startup on an earlier one. Note in Phase 6: "@xh/hoist v91 requires
+hoist-core v45 -- raise `hoistCoreVersion`."
 
-- **v45 or later, in Hoist Docs mode:** Hoist Docs serves hoist-core. Nothing to install. If the
-  project still has the bundled hoist-core tools (a `hoist-core` entry in `.mcp.json`,
-  `bin/hoist-core-mcp`, or `installHoistCoreTools` in `build.gradle`), ask whether to remove
-  them, and follow **Removing the bundled tools** in the `using-hoist-core-reference` skill
-  (`**/skills/using-hoist-core-reference/SKILL.md`). It edits `build.gradle`, so ask first, as
-  in Step 2 below.
-- **v45 or later, in bundled mode** (`@xh/hoist` before v91): an unsupported pairing. hoist-core
-  v45 requires `@xh/hoist` v91: it publishes no bundled tools, and its docs come only from Hoist
-  Docs. Skip, and note in Phase 6: "hoist-core v45 requires @xh/hoist v91 -- run
-  `/xh:hoist-upgrade`."
-- **Before v45, in Hoist Docs mode:** an unsupported pairing. `@xh/hoist` v91 requires hoist-core
-  v45, and the app fails at startup on an earlier one. Skip, and note in Phase 6: "@xh/hoist v91
-  requires hoist-core v45 -- raise `hoistCoreVersion`."
-- **v39 to v44, in bundled mode:** the optional install below.
-- **Before v39, in bundled mode:** skip, as in Step 1 below.
-
-### Install the bundled hoist-core tools (optional, hoist-core v39 to v44)
-
-The hoist-core developer tools ship as a fat JAR (`io.xh:hoist-core-mcp:<version>:all`) that
-project Gradle builds resolve through normal Maven resolution. Running the install task writes
-project-local launchers under `bin/` -- these expose both the MCP server (`bin/hoist-core-mcp`,
-referenced from `.mcp.json`) and the CLI tools (`bin/hoist-core-docs`, `bin/hoist-core-symbols`).
-The CLI surface is the primary path in MCP-blocked environments and works once installed
-without depending on Claude Code restarts or MCP availability.
-
-#### Step 1: Detect current state
-
-1. Check whether `bin/hoist-core-mcp` exists at the project root and is executable.
-2. Check whether `.mcp.json` already has a `hoist-core` entry under `mcpServers`.
-3. If both are present, this phase is already done -- skip.
-4. If `hoistCoreVersion >= 45.0`, skip: see above.
-5. If `hoistCoreVersion < 39.0` (the first release containing the `installHoistCoreTools`
-   task), skip with a note in Phase 6: "hoist-core MCP+CLI install requires hoistCoreVersion
-   >= 39.0 -- run `/xh:hoist-upgrade` first, then re-run `/xh:onboard-app` to install."
-
-#### Step 2: Ask permission
-
-Show the user a focused confirmation BEFORE making any Gradle-level changes:
-
-```
-### Install hoist-core MCP server and CLI tools?
-
-This will:
-- Add a `hoistCoreCli` configuration and the `installHoistCoreTools` Sync task to `build.gradle`.
-- Run `./gradlew installHoistCoreTools` to resolve the version-locked fat JAR
-  (`io.xh:hoist-core-mcp:<hoistCoreVersion>:all`) and write launchers under `bin/`.
-- Add a `hoist-core` entry to `.mcp.json` pointing at `./bin/hoist-core-mcp`.
-
-The CLI surface (`./bin/hoist-core-docs`, `./bin/hoist-core-symbols`) works in any environment,
-including MCP-blocked ones. The `.mcp.json` entry is forward-compatible -- harmless if MCP is
-blocked, functional automatically if MCP later becomes available.
-
-Proceed? (yes/no)
-```
-
-If the user says no: record the decision and surface a clear deferred-step note in the Phase 6
-report. The install can be run later by asking Claude to install/setup the hoist-core MCP+CLI
-in this app -- the `using-hoist-core-reference` skill will fire on that ask and walk through it.
-
-#### Step 3: Run the install procedure
-
-If the user agreed, follow the install procedure documented in the
-`using-hoist-core-reference` skill (the source of truth for this flow). Read it via:
-
-```
-**/skills/using-hoist-core-reference/SKILL.md
-```
-
-Jump to the **"Installing the MCP server and CLI tools"** section, under **"Bundled tools"**, and follow its steps end to
-end (Gradle snippet, `installHoistCoreTools`, `.mcp.json` wiring including `--source bundled`
-on the mcp launcher). Do not duplicate the snippet here -- the reference skill is the canonical
-copy and is what will be re-read on future re-runs.
-
-#### Step 4: Verify (CLI-first, MCP-opportunistic)
-
-After install, verify with the CLI -- this works in any environment, no restart required:
-
-```bash
-./bin/hoist-core-docs ping
-```
-
-Expect: `hoist-core CLI is running.` If this fails, surface the error to the user before
-continuing.
-
-Do **not** depend on `mcp__hoist-core__hoist-core-ping` succeeding here -- the `.mcp.json`
-write is fresh and Claude Code has not yet restarted, AND the environment may block MCP. The
-CLI ping is the universal sanity check.
+Otherwise, if Phase 1 found the old hoist-core tools, follow **hoist-core tools** in
+[references/remove-old-tools.md](references/remove-old-tools.md). It edits `build.gradle`, so it
+asks the developer first.
 
 ## Phase 4: Generate CLAUDE.md
 
@@ -542,18 +392,6 @@ Read the base template from the matched path.
    - TC39: `claude-md-models-tc39.md`
    - legacy: `claude-md-models-legacy.md`
 
-   **Do** replace `{{REFERENCE_TOOLS}}` with the content of the tooling template for the mode
-   detected in Phase 1, step 9:
-   - Hoist Docs: `claude-md-tools-hoist-docs.md`
-   - bundled: `claude-md-tools-bundled.md`
-
-   **Do** change how the primer passes child elements in bundled mode. Before `@xh/hoist` v91,
-   element factories take children as `item` or `items`, not `children`:
-   - In the code samples, replace `children: [` with `items: [`, and `children: grid()` with
-     `item: grid()`.
-   - Replace the paragraph that starts "Pass child elements" with: "Pass one child element as
-     `item`, or several as `items`. A container component receives them as `children` in its
-     props."
 2. If client plugins were detected in Phase 1, also read `claude-md-client-plugins.md` from
    the same templates directory and append its content. Replace the placeholder table with a
    row for each detected plugin:
@@ -580,23 +418,18 @@ Read the base template from the matched path.
      Offer to replace the "Architecture Primer" and "Models and Decorators" sections with the
      generated ones. Keep any project-specific text the user added inside them.
    <!-- legacy-api:end -->
-   - **Exception: stale tooling text.** In Hoist Docs mode, text that sends agents to the old
-     tools is wrong for this app: `./bin/hoist-docs`, `./bin/hoist-ts`, `npx hoist-docs`,
-     `npx hoist-ts`, or `mcp__hoist-react__`. With hoist-core v45 or later, so are
-     `./bin/hoist-core-docs`, `./bin/hoist-core-symbols`, `mcp__hoist-core__` and
-     `installHoistCoreTools`. Offer to replace the "Hoist Reference Skills" section with the
-     generated one, and to fix each other sentence that names them. Keep project-specific text.
+   - **Exception: stale tooling text.** Text that names the tools from before Hoist Docs, or the
+     old reference skills, is wrong for this app. **Agent docs** in
+     [references/remove-old-tools.md](references/remove-old-tools.md) lists what to look for.
+     Offer to replace the "Hoist Reference Skills" section with the generated one, and to fix
+     each other sentence that names them. Keep project-specific text.
    - Show the user what will be added or replaced before writing.
    - Preserve all existing project-specific content.
 4. If no `CLAUDE.md` exists: write the complete generated template to `./CLAUDE.md`.
 
-## Phase 5: Verify Surfaces (CLI-first, MCP-opportunistic)
+## Phase 5: Verify Hoist Docs
 
-Verification's job is to confirm the working surfaces are reachable in the *current*
-environment. Treat MCP as opportunistic (it requires Claude Code restart and may be blocked by
-the environment). Check each surface in a way that works without a restart.
-
-### Hoist Docs (Hoist Docs mode)
+Check the server in a way that works without a restart, and in environments that block MCP.
 
 1. **Start the server once, without MCP.** `Glob` for `**/onboard-app/templates/hoist-docs-ping.sh`
    and run it with `bash` from the project root. It starts the project's Hoist Docs server over
@@ -605,7 +438,7 @@ the environment). Check each surface in a way that works without a restart.
    - **hoist-react listed:** Hoist Docs works.
    - **`core` under "Not loaded"** with "has no docs-index artifact": hoist-core is before v45,
      which `@xh/hoist` v91 does not support. Otherwise the reason names the Maven problem. Behind
-     a mirror or proxy, add the settings from Phase 3A, step 6, and run the script again.
+     a mirror or proxy, add the settings from the Maven step in Phase 3, and run the script again.
    - **A `hoistDocsLibraries` plugin under "Not loaded"** with "has no docs-index artifact": the
      plugin publishes no docs index. Remove it from `hoistDocsLibraries` and name it in the
      report. For another reason, keep the entry and surface the reason.
@@ -618,49 +451,14 @@ the environment). Check each surface in a way that works without a restart.
    Success → "MCP active". Tool not present → "MCP entry written, will activate on next Claude
    Code restart (or remain dormant in MCP-blocked environments)". Not an error.
 
-### hoist-react (bundled mode)
-
-If `@xh/hoist < v82.0`, skip hoist-react verification -- MCP is unavailable in those versions.
-Note this in the Phase 6 report.
-
-Otherwise:
-
-1. **Opportunistic MCP ping.** Call `mcp__hoist-react__hoist-ping` if the tool is in your
-   context. Success → "MCP active". Tool not present or fails → "MCP entry written, will
-   activate on next Claude Code restart (or remain dormant in MCP-blocked environments)" --
-   this is not an error.
-2. **CLI launcher presence (informational).** Check whether `./bin/hoist-docs` and
-   `./bin/hoist-ts` exist at the project root.
-   - If both present, optionally run `./bin/hoist-docs index` to confirm output. If
-     `client-app/node_modules` isn't installed yet, surface the package-manager install step.
-   - If absent, do **not** install them here. Note in the Phase 6 report: "hoist-react CLI
-     launchers not yet installed -- the `using-hoist-react-reference` skill installs them
-     automatically the first time an agent reaches for the CLI surface in this project."
-   This deferred-install model keeps onboarding focused on once-only setup
-   (`.mcp.json`, `CLAUDE.md`) and lets the reference skill own the launcher lifecycle,
-   including refresh when the stamp version bumps.
-
-### Bundled hoist-core tools (only if Phase 3.5 installed them)
-
-1. **CLI sanity (always run).** From the project root, run `./bin/hoist-core-docs ping`. Expect
-   `hoist-core CLI is running.` If this fails, the install didn't take -- surface the error.
-2. **Opportunistic MCP ping.** Call `mcp__hoist-core__hoist-core-ping` if the tool is in your
-   context. Same semantics as hoist-react: success → "MCP active"; not present → "entry
-   written, activates on Claude Code restart in environments that permit MCP". Not an error.
-
-### Why CLI-first matters for enterprise environments
-
-In environments that block MCP traffic, onboarding must not stall or surface scary
-"verification failed" errors when MCP isn't reachable -- the `.mcp.json` entries are
-forward-compatible (harmless if MCP is blocked, functional if and when the environment unblocks
-it). With the bundled tools, the CLI is fully usable today. Hoist Docs has no CLI: where MCP is
-blocked, agents read the docs that ship in `client-app/node_modules/@xh/hoist/docs/`. Phase 6
-must clearly distinguish "working now" from "queued for activation".
+If the environment blocks MCP, the `.mcp.json` entry is harmless, and it works if MCP is allowed
+later. Hoist Docs has no CLI. Where MCP is blocked, agents read the docs that ship in
+`client-app/node_modules/@xh/hoist/docs/`. Phase 6 must say clearly what works now and what
+waits for a restart.
 
 ## Phase 6: Report
 
-Display a final summary that distinguishes "working now" from "queued for activation" and
-calls out the CLI fallback for MCP-blocked environments:
+Display a final summary that distinguishes "working now" from "queued for activation":
 
 ```
 ## Onboarding Complete
@@ -674,7 +472,6 @@ calls out the CLI fallback for MCP-blocked environments:
 - **Local installs:** [None | <projectPath>, version <v> -- remove with `claude plugin uninstall xh@hoist-ai --scope local` from that folder]
 - **Client plugins:** [N plugin(s) documented | None detected]
 
-{Hoist Docs mode:}
 ### Hoist Docs
 - **Dependency:** [Added `@xh/hoist-docs` to `client-app` devDependencies | Already present]
 - **MCP entry:** [Written | Already present] [; replaced the `hoist-react` entry]
@@ -684,39 +481,21 @@ calls out the CLI fallback for MCP-blocked environments:
 - **gradle.lockfile:** [Present | Missing: enable dependency locking, run `XH_CHECKOUTS=off ./gradlew dependencies --write-locks` (plus `-PrunHoistInline=false` if the build reads `runHoistInline`), and commit the lockfile]
 - **MCP runtime:** [Active (verified via ping) | Will activate on Claude Code restart, or remain dormant if the environment blocks MCP]
 - **Removed:** [<old launchers, entries and settings removed> | Nothing to remove]
+- **Old hoist-core tools:** [Removed, locks regenerated | Left in place at the developer's request: <list> | None]
 - **hoist-core:** [Served by Hoist Docs | Unsupported version: @xh/hoist v91 requires hoist-core v45 -- raise `hoistCoreVersion`]
 
-{Bundled mode:}
-### hoist-react
-- **MCP entry:** [Written | Already present | Skipped (requires @xh/hoist v82+ -- run /xh:hoist-upgrade first)]
-- **MCP runtime:** [Active (verified via ping) | Will activate on Claude Code restart, or remain dormant if the environment blocks MCP]
-- **CLI launchers:** [Installed at `./bin/hoist-docs`, `./bin/hoist-ts` | Not yet installed -- `using-hoist-react-reference` skill installs on first CLI use]
-- **CLI surface:** `./bin/hoist-docs` and `./bin/hoist-ts` -- works in any environment, including MCP-blocked ones.
-
-### hoist-core
-- **MCP+CLI tools:** [Installed via installHoistCoreTools, CLI verified working | User deferred (run again later or ask Claude to install/set up the hoist-core MCP+CLI tools) | Skipped (requires hoistCoreVersion >= 39.0 -- upgrade hoist-core first) | Skipped (hoist-core v45 requires @xh/hoist v91 -- run /xh:hoist-upgrade) | Already installed]
-- **CLI surface:** `./bin/hoist-core-docs` and `./bin/hoist-core-symbols` -- works in any environment.
-- **MCP runtime:** [Active (verified via ping) | Will activate on Claude Code restart, or remain dormant if the environment blocks MCP | N/A (not installed)]
-
-### Reference skills
-The `using-hoist-react-reference` and `using-hoist-core-reference` skills (shipped by the `xh`
-plugin) fire automatically when authoring Hoist code, asking for orientation, or asking to
-install, upgrade or remove the hoist-core tools. No manual invocation needed.
+### Reference skill
+The `using-hoist-reference` skill, shipped by the `xh` plugin, loads itself when an agent writes
+Hoist code or asks how Hoist works. No manual invocation needed.
 
 ### MCP-blocked environments
-{Hoist Docs mode:} Hoist Docs has no CLI. If your environment blocks MCP traffic, agents read the
-docs that ship in `client-app/node_modules/@xh/hoist/docs/`. The `.mcp.json` entry is harmless in
-this state and becomes functional automatically if MCP later becomes available.
-{Bundled mode:} If your environment blocks MCP traffic, the CLI surfaces above are the working
-path. Use `./bin/hoist-docs`/`./bin/hoist-ts` (hoist-react) and
-`./bin/hoist-core-docs`/`./bin/hoist-core-symbols` (hoist-core) directly. Both pairs are
-project-root launchers usable from any working directory. The `.mcp.json` entries are harmless in
-this state and become functional automatically if MCP later becomes available -- no rerun
-required.
+Hoist Docs has no CLI. If your environment blocks MCP traffic, agents read the docs that ship in
+`client-app/node_modules/@xh/hoist/docs/`. The `.mcp.json` entry is harmless in this state and
+works if MCP is allowed later.
 
 ### Next steps
 {If @xh/hoist-docs was added:} Commit `client-app/package.json`, the lockfile and `.mcp.json`.
 Restart Claude Code to pick up new `.mcp.json` entries (skip if MCP is blocked in your
-environment). Then start coding -- the reference skills
-will route you to framework docs and API lookups.
+environment). Then start coding -- the reference skill
+routes agents to framework docs and API lookups.
 ```

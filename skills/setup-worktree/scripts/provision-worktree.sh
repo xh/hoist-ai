@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# hoist-ai-script: setup-worktree/v3
+# hoist-ai-script: setup-worktree/v4
 #
 # Provision a ready-to-run git worktree for a Hoist app.
 #
 # The caller decides WHAT to create: the branch name, and whether it is new or already exists.
 # The script detects the FACTS: base ref, destination, gitignored locals, toolchain manager,
-# package manager, Gradle tooling task, and hoist-react CLI launchers. Any caller can run it:
-# an agent, an editor hook, or a plain shell.
+# and package manager. Any caller can run it: an agent, an editor hook, or a plain shell.
 #
 # The script never guesses. It detects only hard facts and stops with exit code 3 when a fact
 # is ambiguous or when the request conflicts with the repo. It never prompts.
@@ -27,19 +26,17 @@
 #
 #   Each step starts with a stable stderr line of the form `==> <step>: <detail>`, for example
 #   `==> deps: pnpm install (client-app)`. Steps: fetch, plan, create, locals, toolchain,
-#   plugin, deps, gradle, launchers, parity, done.
+#   plugin, deps, parity, done.
 #
 # Non-Hoist repos:
-#   The script still creates the worktree, copies locals, activates the toolchain, and installs
-#   deps. It skips the Hoist steps (Gradle tooling and launchers) unless their flags are passed
-#   explicitly, and says so in the plan.
+#   Every step works in any git repo. Only the default base, `origin/develop`, follows the
+#   Hoist convention.
 #
 # Environment:
-#   Tools come from the caller's PATH and JAVA_HOME. A caller that skips the login shell may lack
-#   tools that nvm or a shell profile provide. A missing tool fails with exit 1 and a clear
-#   message. The repo does not record its Java version, so the caller must set JAVA_HOME to a
-#   JDK the app builds with, unless mise or direnv set it. Steps that need the toolchain run
-#   through `mise exec` and `direnv exec`, because their shell hooks do not fire in a script.
+#   Tools come from the caller's PATH. A caller that skips the login shell may lack tools that
+#   nvm or a shell profile provide. A missing tool fails with exit 1 and a clear message. Steps
+#   that need the toolchain run through `mise exec` and `direnv exec`, because their shell hooks
+#   do not fire in a script.
 #
 # Exit codes:
 #   0  Success.
@@ -78,9 +75,9 @@
 #                          Default: <parent of repo>/<repo name>-worktrees/<branch>, with each
 #                          `/` in the branch name replaced by `-`.
 #
-# Detection reads tracked files (lockfiles, build files, committed toolchain configs) from the
-# commit the worktree gets, not from the main checkout's working tree. Gitignored files come
-# from the main checkout.
+# Detection reads tracked files (lockfiles, committed toolchain configs) from the commit the
+# worktree gets, not from the main checkout's working tree. Gitignored files come from the main
+# checkout.
 #
 # Detected steps, and their overrides:
 #   --local <relpath>      Gitignored file to copy from the repo. Repeatable. Adds to the
@@ -105,30 +102,22 @@
 #   --deps <dir>:<pm>      Install dependencies in <dir> with <pm> (`yarn`, `npm`, or `pnpm`).
 #                          Repeatable. Replaces detection, which reads the lockfile in
 #                          `client-app/`, or in the repo root when there is no `client-app/`.
-#   --gradle-task <name>   Gradle task to run. Repeatable. Replaces detection, which runs
-#                          `installHoistCoreTools` when the build file defines it.
 #   --skip <step>          Skip a step. Repeatable. Steps: locals, plugin, toolchain, deps,
-#                          gradle, launchers, parity.
+#                          parity.
 #
 # Other options:
 #   --dry-run              Resolve everything, print the plan to stderr and the worktree path to
 #                          stdout, then exit without creating anything. Still fetches origin.
 #   -h, --help             Print this usage.
 #
-# Steps, in order. The order matters: the toolchain supplies the Node and Java that later
-# steps need.
+# Steps, in order. The order matters: the toolchain supplies the Node that later steps need.
 #   1. Create the worktree, or adopt the one at the destination.
 #   2. Copy gitignored locals.
 #   3. Trust and install mise / allow direnv. Trust is keyed to a directory path, so a new
 #      worktree always starts untrusted.
 #   4. Enable the plugins passed with --enable-plugin in the worktree's local settings.
 #   5. Install dependencies with the package manager the lockfile names.
-#   6. Run Gradle tasks. `installHoistCoreTools` writes launchers with an absolute JAR path, so
-#      each worktree needs its own. Skipped from hoist-core v45, which publishes no tools JAR.
-#   7. Install the hoist-react CLI launchers (`bin/hoist-docs`, `bin/hoist-ts`) when the repo
-#      has them. They are gitignored in most apps. Skipped when the worktree's installed
-#      @xh/hoist is v91 or later, which ships no CLI and reads docs through Hoist Docs.
-#   8. Compare `node` and `java` versions with the repo. A mismatch means some activation did
+#   6. Compare `node` and `java` versions with the repo. A mismatch means some activation did
 #      not carry over, including from managers this script does not know (nvm, asdf, nix).
 #
 set -Eeuo pipefail
@@ -139,7 +128,7 @@ trap 'exit 1' ERR
 
 SCRIPT_NAME="provision-worktree.sh"
 DEFAULT_LOCALS=(.env .claude/settings.local.json)
-STEPS="locals plugin toolchain deps gradle launchers parity"
+STEPS="locals plugin toolchain deps parity"
 # mise config files to look for when `mise config ls` is unavailable. `.tool-versions` is left
 # out on purpose: asdf reads it too, so it does not prove the app uses mise.
 MISE_FILES="mise.toml .mise.toml mise.local.toml .mise.local.toml .config/mise.toml
@@ -155,11 +144,9 @@ LOCALS=()
 PLUGINS=()
 TOOLCHAINS=()
 DEPS=()
-GRADLE_TASKS=()
 SKIPS=" "
 TOOLCHAINS_SET=0
 DEPS_SET=0
-GRADLE_SET=0
 
 TREF=""        # commit the worktree gets. Tracked facts are read from here.
 BASE_REF=""    # resolved base, create mode only
@@ -171,7 +158,6 @@ UPSTREAM=""
 SYNC_REF=""    # existing-branch mode: ref to fast-forward the branch to after checkout
 SYNC_NOTE=""   # existing-branch mode: how the branch compares to its remote
 SYNC_WARNING="" # existing-branch mode: behind, but cannot be fast-forwarded
-LAUNCHERS=0
 NOTES=()
 
 die()     { echo "${SCRIPT_NAME}: error: $*" >&2; exit 1; }
@@ -183,17 +169,6 @@ usage() {
 }
 
 skipped() { [[ "$SKIPS" == *" $1 "* ]]; }
-
-# Resolve this script's real directory through symlinks, so a symlink such as
-# ~/.local/bin/xh-provision-worktree still finds the files bundled next to the script.
-self_dir() {
-    local src="${BASH_SOURCE[0]}" target
-    while [[ -L "$src" ]]; do
-        target="$(readlink "$src")"
-        if [[ "$target" == /* ]]; then src="$target"; else src="$(dirname "$src")/$target"; fi
-    done
-    cd "$(dirname "$src")" && pwd -P
-}
 
 # Append to LOCALS unless already present.
 add_local() {
@@ -229,18 +204,12 @@ worktree_with_branch() {
 }
 
 # ---------------------------------------------------------------------------
-# Detection. Tracked facts (lockfiles, build files, committed toolchain configs) are read from
-# TREF, the commit the worktree gets. The main checkout can sit on another branch or hold
-# stray files. Gitignored facts (locals, launchers) come from the main checkout's working tree.
+# Detection. Tracked facts (lockfiles, committed toolchain configs) are read from TREF, the
+# commit the worktree gets. The main checkout can sit on another branch or hold stray files.
+# Gitignored facts (locals) come from the main checkout's working tree.
 # ---------------------------------------------------------------------------
 
 in_ref() { git -C "$REPO" cat-file -e "$TREF:$1" 2>/dev/null; }
-
-# grep without -q reads all input, so `git show` never takes a SIGPIPE that pipefail would
-# report as a failure.
-ref_grep() {
-    in_ref "$2" && git -C "$REPO" show "$TREF:$2" 2>/dev/null | grep -E "$1" >/dev/null
-}
 
 is_ignored() { [[ -f "$REPO/$1" ]] && git -C "$REPO" check-ignore -q -- "$1"; }
 
@@ -348,44 +317,6 @@ detect_deps() {
     fi
 }
 
-detect_gradle() {
-    if ref_grep installHoistCoreTools build.gradle || ref_grep installHoistCoreTools build.gradle.kts; then
-        # hoist-core v45 publishes no io.xh:hoist-core-mcp, so the task would fail there.
-        local major
-        major="$(ref_hoist_core_major)"
-        if [[ -n "$major" && "$major" -ge 45 ]]; then
-            NOTES+=("hoistCoreVersion is v$major, which Hoist Docs serves, so installHoistCoreTools is skipped - remove it from build.gradle")
-        else
-            GRADLE_TASKS+=(installHoistCoreTools)
-        fi
-    fi
-    return 0
-}
-
-# The major version of hoistCoreVersion in the ref's gradle.properties, or nothing.
-ref_hoist_core_major() {
-    in_ref gradle.properties || return 0
-    git -C "$REPO" show "$TREF:gradle.properties" 2>/dev/null \
-        | sed -nE 's/^[[:space:]]*hoistCoreVersion[[:space:]]*[=:][[:space:]]*([0-9]+).*/\1/p' | head -1
-}
-
-# The launchers are gitignored, so read the main checkout. If the dev uses them there, the
-# worktree needs them too.
-detect_launchers() {
-    if [[ -f "$REPO/bin/hoist-docs" || -f "$REPO/bin/hoist-ts" ]]; then LAUNCHERS=1; fi
-    return 0
-}
-
-# A Hoist app, or hoist-react / hoist-core itself: a package.json that names @xh/hoist, or a
-# Gradle build that names the io.xh group or hoist-core.
-detect_hoist() {
-    ref_grep '"@xh/hoist"' client-app/package.json && return 0
-    ref_grep '"@xh/hoist"' package.json && return 0
-    ref_grep 'io\.xh|hoist-core' build.gradle && return 0
-    ref_grep 'io\.xh|hoist-core' build.gradle.kts && return 0
-    return 1
-}
-
 # Make an absolute path canonical: resolve symlinks in the deepest part that exists, and keep
 # the rest. Dry runs and real runs then print the same path, and the path matches what
 # `git worktree list` reports.
@@ -430,15 +361,6 @@ require_tool() {
     local tool="$1" why="$2" cwd="$3"
     has_cmd "$tool" "$cwd" && return 0
     die "'$tool' is not on PATH ($why). If nvm or a shell profile provides it, add it to PATH before you call this script."
-}
-
-# Gradle needs java from JAVA_HOME or PATH. The app's required Java version is not in the
-# repo, so a wrong JAVA_HOME surfaces as a Gradle error.
-require_java() {
-    local cwd="$1"
-    # shellcheck disable=SC2016 # JAVA_HOME expands in the inner sh
-    in_env "$cwd" sh -c '[ -n "$JAVA_HOME" ] && [ -x "$JAVA_HOME/bin/java" ]' >/dev/null 2>&1 && return 0
-    require_tool java "needed by Gradle, and JAVA_HOME is not set" "$cwd"
 }
 
 # ---------------------------------------------------------------------------
@@ -494,7 +416,7 @@ check_branch() {
 
 # Existing-branch mode: compare a local branch with its remote. A new worktree means work is
 # about to start, so a branch that is only behind gets fast-forwarded. TREF moves to the
-# remote commit, so the facts detected below (lockfile, Gradle task) match what gets
+# remote commit, so the facts detected below, such as the lockfile, match what gets
 # installed. Fast-forward only, so this never loses commits or leaves a conflict.
 plan_sync() {
     local head="$1" up counts behind ahead
@@ -532,9 +454,7 @@ plan_sync() {
 # ---------------------------------------------------------------------------
 
 main() {
-    local self tc spec id rel step dir pm task result src dst tool templates link
-
-    self="$(self_dir)"
+    local tc spec id rel step dir pm result src dst tool link
 
     # --- Validate inputs before touching anything -------------------------
     [[ -n "$BRANCH" ]] || usage_die "--branch is required (try --help)"
@@ -629,30 +549,18 @@ main() {
     fi
 
     # --- Detect facts -----------------------------------------------------
-    # Outside a Hoist repo the script is a plain worktree provisioner: locals, toolchain, and
-    # deps still apply. The Hoist steps (Gradle tooling, launchers) are skipped unless
-    # the caller passes them explicitly.
-    local hoist=1
-    detect_hoist || hoist=0
     skipped locals    || detect_locals
     if ! skipped toolchain && [[ $TOOLCHAINS_SET -eq 0 ]]; then detect_toolchains; fi
     if ! skipped deps      && [[ $DEPS_SET -eq 0 ]];       then detect_deps; fi
-    if [[ $hoist -eq 1 ]]; then
-        if ! skipped gradle && [[ $GRADLE_SET -eq 0 ]]; then detect_gradle; fi
-        skipped launchers || detect_launchers
-    else
-        NOTES+=("not a Hoist repo, so Gradle tooling and launchers are skipped")
-    fi
 
     # The skip list wins over explicit overrides too.
     skipped locals    && LOCALS=()
     skipped plugin    && PLUGINS=()
     skipped toolchain && TOOLCHAINS=()
     skipped deps      && DEPS=()
-    skipped gradle    && GRADLE_TASKS=()
 
     # A toolchain config without its tool is a broken machine setup. Fail now, before any
-    # work, rather than let Gradle or the install fail later with an unrelated-looking error.
+    # work, rather than let the install fail later with an unrelated-looking error.
     if [[ ${#TOOLCHAINS[@]} -gt 0 ]]; then
         for tc in "${TOOLCHAINS[@]}"; do
             command -v "$tc" >/dev/null 2>&1 \
@@ -667,7 +575,6 @@ main() {
         if [[ ${#DEPS[@]} -gt 0 ]]; then
             for spec in "${DEPS[@]}"; do require_tool "${spec##*:}" "needed to install ${spec%%:*}" "$REPO"; done
         fi
-        [[ ${#GRADLE_TASKS[@]} -eq 0 ]] || require_java "$REPO"
     fi
 
     # Check what the steps need in the target commit, so these fail before anything exists.
@@ -677,16 +584,6 @@ main() {
             [[ "$dir" == . ]] || in_ref "$dir" \
                 || die "--deps directory '$dir' does not exist in $TREF"
         done
-    fi
-    if [[ ${#GRADLE_TASKS[@]} -gt 0 ]]; then
-        [[ "$(git -C "$REPO" ls-tree "$TREF" gradlew 2>/dev/null)" == 100755* ]] \
-            || die "Gradle task requested but gradlew is missing or not executable in $TREF"
-    fi
-
-    templates="$self/../../using-hoist-react-reference/templates"
-    if [[ $LAUNCHERS -eq 1 && ! ( -f "$templates/hoist-docs" && -f "$templates/hoist-ts" ) ]]; then
-        NOTES+=("hoist-react launcher templates not found next to this script, so launchers are skipped")
-        LAUNCHERS=0
     fi
 
     # --- Print the plan ---------------------------------------------------
@@ -718,8 +615,6 @@ main() {
     fi
     echo "    toolchain:  ${TOOLCHAINS[*]:-none}"
     echo "    deps:       ${DEPS[*]:-none}"
-    echo "    gradle:     ${GRADLE_TASKS[*]:-none}"
-    if [[ $LAUNCHERS -eq 1 ]]; then echo "    launchers:  bin/hoist-docs bin/hoist-ts (unless @xh/hoist is v91+)"; else echo "    launchers:  none"; fi
     [[ -z "$BASE_NOTE" ]] || echo "    note: $BASE_NOTE"
     if [[ ${#NOTES[@]} -gt 0 ]]; then
         for rel in "${NOTES[@]}"; do echo "    note: $rel"; done
@@ -815,7 +710,7 @@ main() {
     fi
 
     # --- Step 3: activate path-scoped toolchain managers ------------------
-    # Runs before the install and Gradle, so the pinned Node and Java are on PATH.
+    # Runs before the install, so the pinned Node is on PATH.
     if [[ ${#TOOLCHAINS[@]} -gt 0 ]]; then
         for tc in "${TOOLCHAINS[@]}"; do
             case "$tc" in
@@ -887,43 +782,7 @@ main() {
         done
     fi
 
-    # --- Step 6: run Gradle tasks -----------------------------------------
-    if [[ ${#GRADLE_TASKS[@]} -gt 0 ]]; then
-        for task in "${GRADLE_TASKS[@]}"; do
-            [[ -x "$DEST/gradlew" ]] || die "Gradle task '$task' requested but $DEST/gradlew is not executable"
-            require_java "$DEST"
-            echo "==> gradle: ./gradlew $task"
-            in_env "$DEST" ./gradlew "$task"
-        done
-    fi
-
-    # --- Step 7: install the hoist-react CLI launchers --------------------
-    # Copy the plugin's canonical templates byte for byte, not the repo's copies, which may be
-    # stamped at an older launcher version.
-    # @xh/hoist v91 and later declare `hoistDocs` and ship no CLI: there, node_modules/.bin/hoist-docs
-    # is the Hoist Docs server, and a launcher would start it instead of answering a query.
-    if [[ $LAUNCHERS -eq 1 ]]; then
-        for pkg in "$DEST/client-app/node_modules/@xh/hoist/package.json" "$DEST/node_modules/@xh/hoist/package.json"; do
-            if [[ -f "$pkg" ]] && grep -q '"hoistDocs"' "$pkg"; then
-                echo "==> launchers: skipped - @xh/hoist ships Hoist Docs (v91+), which replaces them"
-                LAUNCHERS=0
-                break
-            fi
-        done
-    fi
-    if [[ $LAUNCHERS -eq 1 ]]; then
-        echo "==> launchers: bin/hoist-docs bin/hoist-ts"
-        mkdir -p "$DEST/bin"
-        for tool in hoist-docs hoist-ts; do
-            cp "$templates/$tool" "$DEST/bin/$tool"
-            chmod +x "$DEST/bin/$tool"
-            # shellcheck disable=SC2016
-            grep -qF '$0' "$DEST/bin/$tool" || die "bin/$tool lost its \$0 literal during the copy"
-            echo "    installed bin/$tool"
-        done
-    fi
-
-    # --- Step 8: verify toolchain parity ----------------------------------
+    # --- Step 6: verify toolchain parity ----------------------------------
     # Warn rather than fail: the worktree is usable and the fix is environmental.
     if ! skipped parity; then
         echo "==> parity: node and java versus the repo"
@@ -968,7 +827,6 @@ while [[ $# -gt 0 ]]; do
         --enable-plugin)   need_val "$@"; PLUGINS+=("$2"); shift 2 ;;
         --toolchain)       need_val "$@"; TOOLCHAINS+=("$2"); TOOLCHAINS_SET=1; shift 2 ;;
         --deps)            need_val "$@"; DEPS+=("$2"); DEPS_SET=1; shift 2 ;;
-        --gradle-task)     need_val "$@"; GRADLE_TASKS+=("$2"); GRADLE_SET=1; shift 2 ;;
         --skip)            need_val "$@"; SKIPS="$SKIPS$2 "; shift 2 ;;
         --existing-branch) EXISTING_BRANCH=1; shift ;;
         --dry-run)         DRY_RUN=1; shift ;;
