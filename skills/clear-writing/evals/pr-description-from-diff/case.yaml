@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: pr-description-from-diff
+expected_outcome: |
+  The agent loads clear-writing and writes pr.md in the house PR shape. The title is imperative and
+  under 70 characters. The body gives the why in one or two sentences, then a short bullet list of
+  what changed, then how to verify. The verify part states first that the branch needs the
+  unreleased hoist-core snapshot. The body does not list the changed files and is not hard-wrapped.
+context:
+  scaffold_script: place-files.sh

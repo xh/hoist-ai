@@ -8,9 +8,16 @@ hoist-core v45. Run `/xh:hoist-upgrade` on an older app.
 * New `using-hoist-reference` skill replaces `using-hoist-react-reference` and
   `using-hoist-core-reference`. It covers client and server code through the Hoist Docs tools,
   and leaves search and read steps to the server's own instructions.
-* `onboard-app`: requires `@xh/hoist` v91. It no longer sets up the hoist-react MCP server, the CLI
-  launchers, or the hoist-core tools JAR. It still removes those tools from a project, and
-  rewrites the old skill names and permissions in an existing project.
+* `check-app-setup` replaces `onboard-app`. It checks an app's agent setup and brings it up to date,
+  and is meant to be re-run: after a major plugin release, after a Hoist upgrade, or when Hoist
+  Docs stops working. Run `/xh:check-app-setup` in each app after you update to this release.
+  * Requires `@xh/hoist` v91. It no longer sets up the hoist-react MCP server, the CLI launchers,
+    or the hoist-core tools JAR. It still removes them, and rewrites retired skill names and
+    permissions.
+  * The CLAUDE.md template always uses the TC39 model primer. Client plugin steps load only when
+    the app has client plugins.
+* `hoist-upgrade`, `dev-servers`, `right-size`: descriptions now say what each skill adds and when
+  to skip it. `hoist-upgrade` keeps rare branches and its report template in reference files.
 * `hoist-upgrade`: no longer refreshes or installs the hoist-core tools. It removes them when an
   upgrade reaches hoist-core v45.
 * `setup-worktree`: drops the launcher and Gradle tooling steps, with the `--gradle-task` flag and

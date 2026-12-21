@@ -77,7 +77,7 @@ If no `mcp__hoist-docs__*` tools are in your context:
    `@xh/hoist` before v91, which has no Hoist Docs. Recommend `/xh:hoist-upgrade`. If older
    `mcp__hoist-react__*` or `mcp__hoist-core__*` tools are in your context, use them the same
    way, without `library`.
-3. If `.mcp.json` has no `hoist-docs` entry, offer to run `/xh:onboard-app`. It adds the
+3. If `.mcp.json` has no `hoist-docs` entry, offer to run `/xh:check-app-setup`. It adds the
    dependency and the entry. If the entry exists, Claude Code needs a restart, or the
    environment blocks MCP.
 4. While the tools are missing, `Read` the docs that ship in the package. They are under

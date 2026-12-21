@@ -5,10 +5,10 @@ Claude Code plugin for AI-augmented Hoist application development, by
 
 ## What It Provides
 
-- **MCP Server** - onboarding adds [Hoist Docs](https://github.com/xh/hoist-docs)
+- **MCP Server** - `check-app-setup` adds [Hoist Docs](https://github.com/xh/hoist-docs)
   (`@xh/hoist-docs`) to your project's `.mcp.json`. It gives Claude access to Hoist docs and API
   lookups, for hoist-react and hoist-core.
-- **Skills** - project onboarding, version upgrades, worktree setup, dev servers, a house writing
+- **Skills** - app setup checks, version upgrades, worktree setup, dev servers, a house writing
   style, and Hoist API reference for AI agents (see [Available Skills](#available-skills) below).
 - **Tool Pre-Approval** - each skill pre-approves the MCP tools it calls while it runs. To
   allow them outside the skills, see [Project-Level Setup](#project-level-setup).
@@ -16,8 +16,8 @@ Claude Code plugin for AI-augmented Hoist application development, by
 ## Requirements
 
 - [Claude Code](https://claude.com/code) CLI installed and authenticated.
-- `@xh/hoist` v91 or later, with hoist-core v45 or later. Onboarding adds the `@xh/hoist-docs`
-  dev dependency, which provides the MCP server. For an older app, run `/xh:hoist-upgrade`
+- `@xh/hoist` v91 or later, with hoist-core v45 or later. `/xh:check-app-setup` adds the
+  `@xh/hoist-docs` dev dependency, which provides the MCP server. For an older app, run `/xh:hoist-upgrade`
   first.
 
 ## Installation
@@ -52,7 +52,7 @@ claude plugin uninstall xh@hoist-ai --scope local
 
 Claude Code does not update a third-party marketplace by default. In a session, run `/plugin`,
 open the Marketplaces tab, select `hoist-ai`, and select "Enable auto-update". Projects set up
-with `/xh:onboard-app` also turn it on in their committed settings.
+with `/xh:check-app-setup` also turn it on in their committed settings.
 
 Updates run in the background shortly after startup. A running session keeps the version it
 loaded, so run `/reload-plugins` or restart to use the new one. To update by hand:
@@ -65,12 +65,13 @@ claude plugin update xh@hoist-ai --scope user
 Claude Code clones the marketplace over SSH first. Without a GitHub SSH key, for example on a
 fresh Linux workstation, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`.
 
-### 4. Run Onboarding
+### 4. Check the App Setup
 
-In any Hoist project directory:
+In any Hoist project directory, run it once to set the app up, and again after each major
+plugin release or Hoist upgrade:
 
 ```
-/xh:onboard-app
+/xh:check-app-setup
 ```
 
 This will:
@@ -86,7 +87,7 @@ This will:
 
 | Skill | Command | Description |
 |-------|---------|-------------|
-| Onboard | `/xh:onboard-app` | Configure AI setup for a Hoist project |
+| App setup | `/xh:check-app-setup` | Check a Hoist app's agent setup and bring it up to date: Hoist Docs, shared settings, CLAUDE.md, and removal of retired tools. Safe to re-run |
 | Upgrade | `/xh:hoist-upgrade` | Upgrade `@xh/hoist` across one or more major versions |
 | Worktree | `/xh:setup-worktree` | Create a runnable git worktree for a Hoist app |
 | Dev Servers | `/xh:dev-servers` | Rules for an app's dev servers and local library checkouts, through `xh-server` and `xh-checkouts` from the `@xh/hoist-cli` npm package. Loads itself when an agent is about to start, stop, restart or check them |
@@ -124,7 +125,7 @@ patterns to the repo root.
 
 ## Project-Level Setup
 
-`/xh:onboard-app` adds this block to the project's committed `.claude/settings.json`. To set up a
+`/xh:check-app-setup` adds this block to the project's committed `.claude/settings.json`. To set up a
 project by hand, add it yourself:
 
 ```json
@@ -149,9 +150,9 @@ project. Claude Code reads it only after a developer accepts the folder's trust 
 not install the plugin: each developer installs it once per machine, as in
 [Installation](#installation).
 
-Onboarding also adds a `Skill(xh:<name>)` entry to `permissions.allow` for each of the plugin's
+`check-app-setup` also adds a `Skill(xh:<name>)` entry to `permissions.allow` for each of the plugin's
 skills, such as `Skill(xh:clear-writing)`. Claude Code has no rule that matches every skill of a
-plugin, so each skill needs its own entry. Run `/xh:onboard-app` again after an update that adds a
+plugin, so each skill needs its own entry. Run `/xh:check-app-setup` again after an update that adds a
 skill.
 
 A plugin cannot grant permissions. To stop prompts, add the Hoist Docs tools to the same file:
@@ -167,7 +168,7 @@ A plugin cannot grant permissions. To stop prompts, add the Hoist Docs tools to 
 
 ## MCP Tools
 
-Once onboarding has configured a project, these MCP tools are available as
+Once `check-app-setup` has configured a project, these MCP tools are available as
 `mcp__hoist-docs__*`. They serve hoist-react, hoist-core and Hoist Chat Kit. Pass
 `library: "react"`, `"core"` or `"chat-kit"` to scope a call.
 

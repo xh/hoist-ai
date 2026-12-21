@@ -25,5 +25,5 @@ the reference tools that came before Hoist Docs.
 
 The project can still have the tools that came before Hoist Docs: `bin/hoist-docs`,
 `bin/hoist-ts`, `bin/hoist-core-*`, a `hoist-react` or `hoist-core` entry in `.mcp.json`, or
-`installHoistCoreTools` in `build.gradle`. If it has any of them, offer to run `/xh:onboard-app`,
+`installHoistCoreTools` in `build.gradle`. If it has any of them, offer to run `/xh:check-app-setup`,
 which removes them.

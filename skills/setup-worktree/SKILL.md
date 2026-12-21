@@ -15,11 +15,12 @@ request: which branch, and whether it is new or already exists.
 
 ## Step 1: Find the repo
 
-Run `git rev-parse --show-toplevel` and use the result as `<repo>`. If it fails, you are not in
-a git repository: stop and say so.
+Run `git rev-parse --show-toplevel` in the app's directory, before any `cd`, and use the result
+as `<repo>`. If it fails, you are not in a git repository: stop and say so.
 
-Your working directory can be the plugin folder or a subdirectory, so always pass `<repo>` to
-the script as an absolute path. The script resolves a linked worktree to its main checkout.
+Always pass `<repo>` to the script as an absolute path. Without it, the script uses the repo of the
+shell's current directory, which is wrong after a `cd`, for example into the plugin folder. The
+script resolves a linked worktree to its main checkout.
 
 ## Step 2: Read the request
 

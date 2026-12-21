@@ -1,0 +1,7 @@
+plugins {
+    id 'org.grails.grails-web'
+}
+
+dependencies {
+    implementation "io.xh:hoist-core:$hoistCoreVersion"
+}

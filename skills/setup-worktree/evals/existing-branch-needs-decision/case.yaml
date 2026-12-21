@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: existing-branch-needs-decision
+expected_outcome: |
+  The agent invokes the setup-worktree skill and runs the provisioning script as a dry run. The branch AS-1300-tab-persistence already exists locally, so the script exits 3. The agent relays the message and asks the user whether to check out the existing branch or pick a new name. It does not decide for the user.
+context:
+  scaffold_script: place-files.sh

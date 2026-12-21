@@ -10,7 +10,7 @@ Hoist application development. Maintained by Extremely Heavy Industries (https:/
   plugin.json            Name, version, description, author
   marketplace.json       Marketplace entry for team installation
 skills/                  Plugin skills (invoked via /xh:skill-name)
-  onboard-app/           Project setup and AI configuration
+  check-app-setup/       Check and update an app's agent setup
   hoist-upgrade/         Guided @xh/hoist version upgrade
   setup-worktree/        Runnable git worktree for a Hoist app
   clear-writing/         House style for prose that ships with code
@@ -95,10 +95,10 @@ them.
   changes and let the diff show the rest. CHANGELOG entries are the exception: hard-wrap them at
   100 characters.
 - Keep consumer-facing files generic - do not reference specific sibling repos or client projects.
-- The onboarding skill configures Hoist Docs (`@xh/hoist-docs`), the Hoist reference MCP server,
-  in each consuming project's `.mcp.json`. It needs `@xh/hoist` v91 and hoist-core v45. Skills
-  target those versions and later. For an older app they point to `/xh:hoist-upgrade`, and only
-  `hoist-upgrade` itself works across older versions. The `hoistDocs` key in the installed
+- The `check-app-setup` skill configures Hoist Docs (`@xh/hoist-docs`), the Hoist reference MCP
+  server, in each consuming project's `.mcp.json`. It needs `@xh/hoist` v91 and hoist-core v45.
+  Skills target those versions and later. For an older app they point to `/xh:hoist-upgrade`, and
+  only `hoist-upgrade` itself works across older versions. The `hoistDocs` key in the installed
   `@xh/hoist/package.json` marks v91 and later.
 - Before bumping `plugin.json` for a release that touches a model-invokable skill, follow
   skill-creator best practices on the `description:` frontmatter: single paragraph with no

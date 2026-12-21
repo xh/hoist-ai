@@ -1,0 +1,65 @@
+diff --git a/client-app/src/pins/PinStateModel.ts b/client-app/src/pins/PinStateModel.ts
+--- a/client-app/src/pins/PinStateModel.ts
++++ b/client-app/src/pins/PinStateModel.ts
+@@ -1,32 +1,74 @@
+ import {pinService} from './PinService';
+ 
+ /**
+  * Holds the user's pinned rows and writes them to the server.
+  */
+ export class PinStateModel {
+     pins: string[] = [];
+ 
++    // True while a save request is out. A change made during a save sets
++    // pendingSave so that we send one more save when the current one returns.
++    private saveInFlight = false;
++    private pendingSave = false;
++
++    // Bumped on every local change. A refresh compares the value it saw at send
++    // time with the value at return time. If they differ, a save started and
++    // finished while the fetch was out, and the fetched pins are stale.
++    private changeSeq = 0;
++
+     togglePin(id: string) {
+         this.pins = this.pins.includes(id)
+             ? this.pins.filter(it => it !== id)
+             : [...this.pins, id];
+-        this.saveAsync();
++        this.changeSeq++;
++        this.requestSave();
+     }
+ 
+-    async saveAsync() {
+-        await pinService.savePins(this.pins);
++    private requestSave() {
++        if (this.saveInFlight) {
++            this.pendingSave = true;
++            return;
++        }
++        this.saveLoopAsync();
++    }
++
++    private async saveLoopAsync() {
++        this.saveInFlight = true;
++        try {
++            do {
++                this.pendingSave = false;
++                try {
++                    await pinService.savePins(this.pins);
++                } catch (e) {
++                    console.error('Pin save failed', e);
++                }
++            } while (this.pendingSave);
++        } finally {
++            this.saveInFlight = false;
++        }
+     }
+ 
+     async refreshAsync() {
++        if (this.saveInFlight) return;
++        const seqAtSend = this.changeSeq;
+         const pins = await pinService.loadPins();
++        if (this.saveInFlight || this.changeSeq !== seqAtSend) return;
+         this.pins = pins;
+     }
+ }

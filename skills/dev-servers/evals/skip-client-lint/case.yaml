@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: skip-client-lint
+expected_outcome: |
+  The agent does NOT invoke the dev-servers skill. Lint does not touch the dev servers.
+context:
+  scaffold_script: place-files.sh

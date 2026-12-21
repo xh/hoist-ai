@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: local-hoist-react-checkout
+expected_outcome: |
+  The agent uses the dev-servers skill. It confirms the app is on hoist-dev-utils 17 or later, sets the checkout with `xh-checkouts set`, and restarts the servers or says they need a restart.
+context:
+  scaffold_script: place-files.sh

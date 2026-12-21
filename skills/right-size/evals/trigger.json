@@ -48,6 +48,10 @@
     "should_trigger": true
   },
   {
+    "query": "Saving the grid layout fires twice when the user clicks fast. Make sure only one save runs at a time and none get lost.",
+    "should_trigger": true
+  },
+  {
     "query": "Rename these variables to match the surrounding file and drop the unused import.",
     "should_trigger": false
   },
@@ -69,6 +73,10 @@
   },
   {
     "query": "The payment must never be charged twice. Make the idempotency key handling complete.",
+    "should_trigger": false
+  },
+  {
+    "query": "Fix the off-by-one in the trade date column so the last day of the month shows up.",
     "should_trigger": false
   }
 ]

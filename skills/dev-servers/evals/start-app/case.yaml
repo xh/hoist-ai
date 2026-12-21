@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: start-app
+expected_outcome: |
+  The agent uses the dev-servers skill. It runs the servers with `xh-server`: status first, then start and wait. It does not start Grails or Rsbuild by hand, and it gives the URL from the command's output.
+context:
+  scaffold_script: place-files.sh
