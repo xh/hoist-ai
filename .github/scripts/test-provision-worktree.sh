@@ -32,7 +32,7 @@ git init -q -b main "$T/seed"
   mkdir -p client-app .claude
   echo '{"dependencies":{"@xh/hoist":"88.0.0"}}' > client-app/package.json
   echo 'lock' > client-app/pnpm-lock.yaml
-  printf '.env\n.claude/settings.local.json\nsecrets/\n' > .gitignore
+  printf '.env\n.claude/settings.local.json\nCLAUDE.local.md\nAGENTS.*.md\nsecrets/\n' > .gitignore
   echo 'secrets/*.key' > .worktreeinclude
   echo "plugins { id 'groovy' }" > build.gradle
   git add -A; git commit -qm init
@@ -47,6 +47,7 @@ git clone -q "$T/origin.git" "$T/app"
   cd "$T/app"
   git checkout -q develop
   echo 'SECRET=1' > .env
+  for f in CLAUDE.local AGENTS.local AGENTS.override; do echo "# $f" > $f.md; done
   echo '{"permissions":{}}' > .claude/settings.local.json 2>/dev/null || { mkdir -p .claude; echo '{"permissions":{}}' > .claude/settings.local.json; }
   mkdir -p secrets; echo k > secrets/a.key; echo x > secrets/b.txt
 )
@@ -69,6 +70,9 @@ run --repo "$T/app" --branch feature/foo
 [[ $RC -eq 0 && "$OUT" == "$WT" ]] && ok "real run stdout is path only" || bad "real run rc=$RC out=[$OUT] err=$ERR"
 [[ $(printf '%s' "$OUT" | wc -l | tr -d ' ') == 0 ]] && ok "stdout single line" || bad "stdout lines"
 [[ -f "$WT/.env" && -f "$WT/secrets/a.key" && ! -e "$WT/secrets/b.txt" ]] && ok "locals copied" || bad "locals"
+for f in CLAUDE.local.md AGENTS.local.md AGENTS.override.md; do
+  cmp -s "$T/app/$f" "$WT/$f" && ok "$f copied" || bad "$f: $ERR"
+done
 ! grep -q 'xh@hoist-ai' "$WT/.claude/settings.local.json" 2>/dev/null && ok "xh plugin not enabled locally" || bad "plugin file"
 [[ -f "$WT/client-app/node_modules.stub" ]] && ok "deps installed" || bad "deps"
 grep -q '==> deps: pnpm install (client-app)' <<<"$ERR" && ok "step marker" || bad "step marker"

@@ -81,9 +81,11 @@
 #
 # Detected steps, and their overrides:
 #   --local <relpath>      Gitignored file to copy from the repo. Repeatable. Adds to the
-#                          detected set: `.env`, `.claude/settings.local.json`, any gitignored
-#                          toolchain config, and every gitignored file that matches a pattern
-#                          in the repo's `.worktreeinclude` (node_modules is never searched).
+#                          detected set: `.env`, `.claude/settings.local.json`,
+#                          `CLAUDE.local.md`, `AGENTS.local.md`, `AGENTS.override.md`, any
+#                          gitignored toolchain config, and every gitignored file that matches
+#                          a pattern in the repo's `.worktreeinclude` (node_modules is never
+#                          searched).
 #                          When `.env` is a symlink, the set also has every gitignored
 #                          `.env.<env>` file in the repo root, so the worktree can switch
 #                          environments. Backups such as `.env.uat.bak` stay behind.
@@ -128,6 +130,8 @@ trap 'exit 1' ERR
 
 SCRIPT_NAME="provision-worktree.sh"
 DEFAULT_LOCALS=(.env .claude/settings.local.json)
+# Personal agent instructions. `AGENTS.override.md` is the Codex name.
+AGENT_LOCALS=(CLAUDE.local.md AGENTS.local.md AGENTS.override.md)
 STEPS="locals plugin toolchain deps parity"
 # mise config files to look for when `mise config ls` is unavailable. `.tool-versions` is left
 # out on purpose: asdf reads it too, so it does not prove the app uses mise.
@@ -229,6 +233,9 @@ link_target_in_repo() {
 detect_locals() {
     local rel f t i=0
     for rel in "${DEFAULT_LOCALS[@]}"; do add_local "$rel"; done
+    for rel in "${AGENT_LOCALS[@]}"; do
+        if [[ -f "$REPO/$rel" ]]; then add_local "$rel"; fi
+    done
 
     # Some apps keep one gitignored file per environment, such as `.env.uat`, and point a `.env`
     # symlink at the active one. Copy every such file, so the worktree can switch too. A name

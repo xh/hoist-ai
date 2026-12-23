@@ -6,14 +6,14 @@ the developer must decide how it moves with the upgrade.
 
 ## Phase 2, step 5: Confirm the approach
 
-Show what Phase 1 found, with any version map from `CLAUDE.md`:
+Show what Phase 1 found, with any version map from `AGENTS.md` or `CLAUDE.md`:
 
 ```
 ### Client Plugins Detected
 
 | Plugin | Current Version | Hoist Version Mapping |
 |--------|----------------|----------------------|
-| {plugin name} | {version} | {mapping from CLAUDE.md, or "No mapping found"} |
+| {plugin name} | {version} | {mapping from AGENTS.md or CLAUDE.md, or "No mapping found"} |
 
 How should I handle the plugin version during this upgrade?
 - Bump to a specific version?

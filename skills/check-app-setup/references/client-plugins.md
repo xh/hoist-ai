@@ -38,14 +38,14 @@ Add this table after the detection summary:
 | com.client:hoist-core-ext | Grails | 3.1.0 | hoist-core transitively |
 
 These plugins add a client-specific layer between this app and the core Hoist
-framework. They will be documented in CLAUDE.md so AI agents understand the
+framework. They will be documented in [guidance file] so AI agents understand the
 dependency chain.
 ```
 
 Add these planned actions:
 
 - List the Grails plugins in `hoistDocsLibraries` in `gradle.properties`.
-- Include client plugin documentation in CLAUDE.md.
+- Include client plugin documentation in the guidance file.
 
 ## Phase 3: List the Grails plugins for Hoist Docs
 
@@ -67,10 +67,10 @@ not change the build. Name it in the Phase 6 report: enable dependency locking i
 `XH_CHECKOUTS=off ./gradlew dependencies --write-locks`, and commit the lockfile. If the build
 reads `runHoistInline`, add `-PrunHoistInline=false`.
 
-## Phase 4: CLAUDE.md section
+## Phase 4: Guidance file section
 
 Read `claude-md-client-plugins.md` from the folder that holds `claude-md-base.md`, and append it
-to the generated CLAUDE.md. Replace its placeholders:
+to the generated text. Replace its placeholders:
 
 - `{{PLUGIN_TABLE}}`: one row per plugin, `| name | npm or Grails | version | what it provides |`.
 - `{{PLUGIN_NOTES}}`: for each npm plugin, say whether it brings in `@xh/hoist` transitively, so

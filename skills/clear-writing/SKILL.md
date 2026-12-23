@@ -70,8 +70,8 @@ Comments and PR descriptions describe the code as it is now, not how it got ther
 X, now Y", no record of what changed during review, no work-in-progress notes. Bring in the past
 only when the reader cannot understand the present without it.
 
-**README, CLAUDE.md, and guides.** Answer three questions in order: what it is, how to use it,
-what it depends on. Then the details. One topic per paragraph.
+**README, CLAUDE.md, AGENTS.md, and guides.** Answer three questions in order: what it is,
+how to use it, what it depends on. Then the details. One topic per paragraph.
 
 State each rule once. If two passages say the same thing, keep the one at its natural home and
 link to it from the other. A pitfalls or FAQ section that restates a rule with its consequence is

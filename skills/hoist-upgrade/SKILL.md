@@ -93,17 +93,17 @@ the version the app builds with, and it covers apps that get hoist-core through 
 differs from `hoistCoreVersion`, the locks are stale. Note that in the plan, and regenerate them
 in the first hop as in Phase 3e, step 4, even if that hop does not bump hoist-core.
 
-**Assess server-side size.** Check `CLAUDE.md` for notes on server-side complexity. Also scan
-the Grails app package, such as `grails-app/controllers/` and `grails-app/services/`, for custom
-controllers and services. If the app has a lot of custom server code, note it. A hoist-core bump
-then needs extra attention in the report.
+**Assess server-side size.** Check `AGENTS.md` and `CLAUDE.md` for notes on server-side
+complexity. Also scan the Grails app package, such as `grails-app/controllers/` and
+`grails-app/services/`, for custom controllers and services. If the app has a lot of custom server
+code, note it. A hoist-core bump then needs extra attention in the report.
 
 ### 7. Detect client plugins
 
 Scan `client-app/package.json` for Hoist-related packages other than `@xh/hoist`, such as
-`@client/hoist-plugin` or `@client/hoist-*`. Also read `CLAUDE.md` for plugin notes or a
-plugin-to-Hoist version map. If you find a plugin, note its name, version and any version map,
-and read [references/client-plugins.md](references/client-plugins.md).
+`@client/hoist-plugin` or `@client/hoist-*`. Also read `AGENTS.md` and `CLAUDE.md` for plugin
+notes or a plugin-to-Hoist version map. If you find a plugin, note its name, version and any
+version map, and read [references/client-plugins.md](references/client-plugins.md).
 
 ## Phase 2: Plan
 
@@ -412,8 +412,8 @@ hop, so that problems do not compound. Otherwise, leave verification to Phase 4.
 
 ### 3j. Refresh agent docs (after the last hop)
 
-The app's agent docs can still teach APIs that the upgrade removed. `CLAUDE.md` is the main
-one. Also check `AGENTS.md`, `.claude/rules/`, and other docs written for agents.
+The app's agent docs can still teach APIs that the upgrade removed. `AGENTS.md` or
+`CLAUDE.md` is the main one. Check both, `.claude/rules/`, and other docs written for agents.
 
 1. Re-run the "find affected files" greps from each hop's guide, and from the dev-utils upgrade
    notes used in 3f, against these docs. Some codemods change source files only, so also search
@@ -421,13 +421,13 @@ one. Also check `AGENTS.md`, `.claude/rules/`, and other docs written for agents
    reported but did not change. Fix each hit, or record it as a judgment call if the text is
    project-specific.
 <!-- legacy-api:start -->
-2. If the upgrade lands on v88 or later and `CLAUDE.md` holds the Hoist primer from
+2. If the upgrade lands on v88 or later and `AGENTS.md` or `CLAUDE.md` holds the Hoist primer from
    `/xh:check-app-setup` (an "Architecture Primer" heading), judge the primer by its HoistModel
-   code example. If the example declares `@observable` or `@bindable` fields without
-   `accessor`, or calls `makeObservable(this)`, it teaches the decorators that v88 removed.
-   Regenerate the "Architecture Primer" and "Models and Decorators" sections. `Glob` for
+   code example. If the example declares `@observable` or `@bindable` fields without `accessor`,
+   or calls `makeObservable(this)`, it teaches the decorators that v88 removed. Regenerate the
+   "Architecture Primer" and "Models and Decorators" sections. `Glob` for
    `**/check-app-setup/templates/claude-md-base.md`, and follow the merge rules in that skill's
-   Phase 4 for an existing `CLAUDE.md`. Keep project-specific text, and show the developer the
+   Phase 4 for an existing guidance file. Keep project-specific text, and show the developer the
    diff before writing.
 <!-- legacy-api:end -->
 3. Commit any changes on their own:

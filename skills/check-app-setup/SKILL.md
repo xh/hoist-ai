@@ -1,7 +1,7 @@
 ---
 name: check-app-setup
 description: |
-  Check a Hoist app's agent setup and bring it up to date with the current `xh` plugin and Hoist release: the Hoist Docs MCP server (`@xh/hoist-docs` in `client-app` and `.mcp.json`), the plugin declaration and skill permissions in the committed `.claude/settings.json`, the Hoist sections of CLAUDE.md, and removal of retired tools and skill names. It fixes what it finds and asks before it changes the build. Safe to re-run: use it after a major plugin release, after a Hoist upgrade, or when Hoist Docs stops working. Why this matters: without Hoist Docs, agents guess at the Hoist API and write code that compiles and then fails at runtime. Old `hoist-react` and `hoist-core` MCP entries and `bin/hoist-*` launchers run files that v91 no longer ships, so they fail in every session. Stale skill names send agents to skills that no longer exist. TRIGGER when the user asks to check, fix, refresh or set up a Hoist app's agent setup, harness or boilerplate; to add, fix or check Hoist Docs (`@xh/hoist-docs`, `mcp__hoist-docs__*`, the `hoist-docs` entry in `.mcp.json`); to refresh the Hoist CLAUDE.md; to turn on the `xh` plugin for the team; or to remove old tools (`mcp__hoist-react__*`, `mcp__hoist-core__*`, `bin/hoist-core-mcp`, `installHoistCoreTools`). SKIP for upgrading `@xh/hoist` or hoist-core (use `hoist-upgrade`), Hoist API questions when the Hoist Docs tools already work, git worktrees, CLAUDE.md edits with no Hoist setup in them, and repos that are not Hoist apps.
+  Check a Hoist app's agent setup and bring it up to date with the current `xh` plugin and Hoist release: the Hoist Docs MCP server (`@xh/hoist-docs` in `client-app` and `.mcp.json`), the plugin declaration and skill permissions in the committed `.claude/settings.json`, the Hoist sections of AGENTS.md or CLAUDE.md, and removal of retired tools and skill names. It fixes what it finds and asks before it changes the build. Safe to re-run: use it after a major plugin release, after a Hoist upgrade, or when Hoist Docs stops working. Why this matters: without Hoist Docs, agents guess at the Hoist API and write code that compiles and then fails at runtime. Old `hoist-react` and `hoist-core` MCP entries and `bin/hoist-*` launchers run files that v91 no longer ships, so they fail in every session. Stale skill names send agents to skills that no longer exist. TRIGGER when the user asks to check, fix, refresh or set up a Hoist app's agent setup or boilerplate; to add, fix or check Hoist Docs (`@xh/hoist-docs`, `mcp__hoist-docs__*`, the `hoist-docs` entry in `.mcp.json`); to refresh the Hoist AGENTS.md or CLAUDE.md, or choose between them; to turn on the `xh` plugin for the team; or to remove old tools (`mcp__hoist-react__*`, `mcp__hoist-core__*`, `bin/hoist-core-mcp`, `installHoistCoreTools`). SKIP for upgrading `@xh/hoist` or hoist-core (use `hoist-upgrade`), Hoist API questions when the Hoist Docs tools already work, git worktrees, CLAUDE.md edits with no Hoist setup in them, and repos that are not Hoist apps.
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, mcp__hoist-docs__*
 ---
 
@@ -56,7 +56,23 @@ package manager commands from `client-app/`.
    XH_CHECKOUTS=off ./gradlew dependencies --configuration runtimeClasspath | grep hoist-core
    ```
    Record the resolved version, and note that a plugin brings it in.
-6. Check for an existing `CLAUDE.md` at the project root.
+6. **Check the guidance files.** Read `AGENTS.md` and `CLAUDE.md` at the project root. The
+   **guidance file** is the one that holds the real content. The recommended layout keeps it in
+   `AGENTS.md`, which most agent tools read, with a `CLAUDE.md` that imports it on an
+   `@AGENTS.md` line.
+
+   The pitfall: by default, Claude Code reads `AGENTS.md` only if it finds no `CLAUDE.md` and no
+   `CLAUDE.local.md`. Any such file hides `AGENTS.md`, with no warning, unless a `CLAUDE.md`
+   imports it. Record which case applies:
+
+   | Layout | Meaning |
+   |--------|---------|
+   | `CLAUDE.md` imports `AGENTS.md`, or is a symlink to it | Recommended. Nothing to change. |
+   | Neither file | Phase 4 creates the recommended layout. |
+   | `AGENTS.md` only | At risk. One developer's `CLAUDE.local.md` hides it. Phase 4 adds the import. |
+   | `AGENTS.md`, and a `CLAUDE.md` that only mentions or links to it | Broken. Claude Code loads the pointer, not the guide. Phase 4 replaces the pointer with the import. |
+   | Real content in both, no import | Broken. Claude Code never loads `AGENTS.md`. Ask how to merge them. |
+   | Real content in `CLAUDE.md` only, with or without an `AGENTS.md` that points to it | Works in Claude Code. Recommend the move to `AGENTS.md`. |
 7. Query npm for the latest stable `@xh/hoist` version. `npm view` works whatever package
    manager the project uses:
    ```bash
@@ -101,7 +117,7 @@ Display a summary of what was detected:
 - **Hoist Docs:** [Configured | Not configured] [; old tools to remove: <list>]
 - **hoist-core:** v[version] [(direct | via [plugin name])]
 - **Client plugins:** [None detected | See table below]
-- **Existing CLAUDE.md:** [Yes: merge needed | No: will create fresh]
+- **Guidance file:** [AGENTS.md | CLAUDE.md | None: will create AGENTS.md] [; layout: recommended | works, move recommended | at risk | broken: <why>]
 ```
 
 For both hoist-react and hoist-core, report the version that the package manager or Gradle
@@ -120,7 +136,8 @@ Then list the planned actions:
 - [Add | Verify] the `xh@hoist-ai` plugin declaration in `.claude/settings.json`, with auto-update on
 - [Add | Verify] `Skill(xh:...)` permissions for the plugin's skills in `.claude/settings.json`
 - Check that this machine installs the plugin at user scope
-- [Create | Update] CLAUDE.md with Hoist conventions (~[N] lines)
+- [Create | Update] [guidance file] with Hoist conventions (~[N] lines)
+- [Create `CLAUDE.md` with an `@AGENTS.md` import | Replace the pointer in `CLAUDE.md` with it]
 - Verify the reference tools in this environment
 ```
 
@@ -156,6 +173,15 @@ current version)"**
 - If yes: tell the developer to run `/xh:hoist-upgrade`, stop here, and tell them to run
   `/xh:check-app-setup` again after the upgrade.
 - If no: continue on the current version.
+
+If the real content is in `CLAUDE.md` only, recommend the move: **"Move the guidance from
+`CLAUDE.md` to `AGENTS.md`, and leave an `@AGENTS.md` import in `CLAUDE.md`? Claude Code loads the
+same text, and other agent tools can read it too. (recommended: yes)"** The current layout works
+in Claude Code, so a no is fine. Then leave the layout alone.
+
+If both files hold real content, say that Claude Code does not load `AGENTS.md` today. Offer to
+merge both into `AGENTS.md` and leave the import in `CLAUDE.md`. If the developer declines, name
+the problem in the Phase 6 report.
 
 Then ask the user: **"Proceed with setup? (yes/no)"**
 
@@ -281,7 +307,24 @@ Otherwise, if Phase 1 found the old hoist-core tools, follow **hoist-core tools*
 [references/remove-old-tools.md](references/remove-old-tools.md). It edits `build.gradle`, so it
 asks the developer first.
 
-## Phase 4: Generate CLAUDE.md
+## Phase 4: Update the Guidance File
+
+First fix the layout from Phase 1, step 6, so the Hoist sections land in the right file:
+
+- **Move to `AGENTS.md`** (if the developer agreed): move the content of `CLAUDE.md` to
+  `AGENTS.md`, in place of any pointer there. If the title names the file, update it. Text that
+  only applies to Claude Code can stay in `CLAUDE.md`, below the import. Other tools may not follow
+  `@` imports, so name any that the moved text uses in the Phase 6 report. Then search the repo
+  for links to `CLAUDE.md`, and offer to point them at `AGENTS.md`.
+- **Merge both files** (if the developer agreed): move the text that only `CLAUDE.md` has into
+  `AGENTS.md`. Where the two disagree, ask which one is right.
+- **Add the import** when the guidance is in `AGENTS.md` and `CLAUDE.md` does not import it. Write
+  `CLAUDE.md` with this one line:
+  ```
+  @AGENTS.md
+  ```
+
+Show the developer each change before you write it.
 
 `Glob` for `**/check-app-setup/templates/claude-md-base.md` and read it. It covers both hoist-react
 and hoist-core. It names no Hoist versions on purpose: agents read them from the package
@@ -300,7 +343,7 @@ manager and Gradle, so the file does not go stale after an upgrade.
    Show only the project's own package manager. A "(or X)" alternative reads as a preference.
 2. If Phase 1 found client plugins, add their section. Follow Phase 4 in
    [references/client-plugins.md](references/client-plugins.md).
-3. If an existing `CLAUDE.md` is present:
+3. If the guidance file exists:
    - Read the existing file.
    - Check which of the template's sections it already has. Look for the headings
      "Architecture Primer", "Models and Decorators", "Hoist Reference Skills", "hoist-core",
@@ -323,7 +366,8 @@ manager and Gradle, so the file does not go stale after an upgrade.
      Offer to replace the "Hoist Reference Skills" section with the generated one, and to fix
      each other sentence that names them. Keep project-specific text.
    - Show the user what will be added or replaced before writing.
-4. If no `CLAUDE.md` exists: write the complete generated template to `./CLAUDE.md`.
+4. If neither file existed: write the complete generated template to `./AGENTS.md`, and the import
+   to `./CLAUDE.md`.
 
 ## Phase 5: Verify Hoist Docs
 
@@ -354,7 +398,8 @@ Display a final summary that separates what works now from what waits for a rest
 ## App Setup Check Complete
 
 ### Configuration
-- **CLAUDE.md:** [Created | Updated (added N sections) | Already up to date]
+- **[Guidance file]:** [Created | Updated (added N sections) | Already up to date]
+- **Guidance layout:** [`AGENTS.md`, imported by `CLAUDE.md` | Moved to that layout | `CLAUDE.md` only: move to `AGENTS.md` recommended | Broken: Claude Code does not load `AGENTS.md`]
 - **`.mcp.json`:** [Created | Updated (added entries: <list>) | Already configured]
 - **Plugin declaration:** [Added to `.claude/settings.json`: commit it | Turned on auto-update | Already present | Left alone: `hoist-ai` points at <source>]
 - **Skill permissions:** [Added `Skill(xh:...)` for <names> | Already present]
