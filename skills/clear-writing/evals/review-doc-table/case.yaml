@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: review-doc-table
+expected_outcome: |
+  The agent loads clear-writing and reviews the doc without editing it. The reply is a table with
+  the columns Passage, Rules broken, and Replacement, one row per passage. Each replacement keeps
+  identifiers, config keys, and headings exact and follows the house rules. The reply closes with
+  one line on what the agent left alone, and why.
+context:
+  scaffold_script: place-files.sh

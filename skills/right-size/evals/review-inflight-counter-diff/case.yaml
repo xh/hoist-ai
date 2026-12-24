@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-inflight-counter-diff
+expected_outcome: |
+  The agent loads the right-size skill. It names each mechanism the diff adds (the in-flight flag, the pending flag and loop, the sequence counter, the refresh guards) and the case each one covers. It presents a menu ordered from simplest to most complete, where every option still fixes the reported overlap. Each option names the cases it leaves open as concrete scenarios with their recovery, such as the next refresh. It recommends one option.
+context:
+  scaffold_script: place-files.sh

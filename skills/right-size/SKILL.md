@@ -1,7 +1,7 @@
 ---
 name: right-size
 description: |
-  Weigh the complexity a change adds against the cases it covers, and give the developer a menu of options from simplest to most complete. Why this matters: an agent asked to fix a race or an edge case tends to build the complete mechanism, with in-flight tracking, sequence counters, retry queues, dirty flags or recursion. Most of that code guards windows that are narrow, self-healing, or already bounded by a server fix or the next refresh. The developer then has to ask "do we still need X?" one field at a time. The bulk of a change's complexity should never go to its rarest cases unless the developer chose that. TRIGGER when the user asks whether a change is as simple as it can be or could be simpler, says it feels over-engineered or overkill, mentions 80/20, asks "do we still need X" or "can we just use Y", says a mechanism scares or worries them, or asks what a race, overlap or failure would actually cost; when you are about to add, or have just written, a mechanism that guards a race, overlap, retry, in-flight state, ordering or staleness; when you write a PR description for such a change; and when you review a diff or PR that adds one. SKIP for style and reuse cleanups with no behavior at stake, for bug hunting, for a mechanism the user specified and already weighed, and when the uncovered failure is unrecoverable (lost money, corrupted data, a security hole). There, completeness is not optional.
+  Weigh the complexity a change adds against the cases it covers, and give the developer a menu of options from simplest to most complete. Why this matters: an agent asked to fix a race or an edge case tends to build the complete mechanism, with in-flight tracking, sequence counters, retry queues, dirty flags or recursion. Most of that code guards windows that are narrow, self-healing, or already bounded by a server fix or the next refresh. The developer then has to ask "do we still need X?" one field at a time. The bulk of a change's complexity should never go to its rarest cases unless the developer chose that. TRIGGER when the user asks whether a change is as simple as it can be or could be simpler, says it feels over-engineered or overkill, mentions 80/20, asks "do we still need X" or "can we just use Y", says a mechanism scares or worries them, or asks what a race, overlap or failure would actually cost; when you are about to add, or have just written, a mechanism that guards a race, overlap, retry, in-flight state, ordering or staleness; when you write a PR description for such a change; and when you review a diff or PR that adds one. SKIP for a plain bug fix that adds no guard, for style and reuse cleanups with no behavior at stake, for bug hunting, for a mechanism the user specified and already weighed, and when the uncovered failure is unrecoverable (lost money, corrupted data, a security hole). There, completeness is not optional.
 allowed-tools: Read, Glob, Grep, Bash
 ---
 
@@ -60,15 +60,17 @@ The menu trades hardening, never the fix.
 
 Rules for the menu:
 
-- State each open case as a concrete scenario, with its likelihood and cost from Step 2. Never
-  write "some edge cases".
+- State each open case as a concrete scenario, with its likelihood and cost from Step 2. The
+  developer cannot weigh "some edge cases".
 - Name the recovery for each open case: what repairs the state when it hits.
-- Prefer a standard mechanism with a known gap over a novel one that closes it.
+- Prefer a standard mechanism with a known gap over a novel one that closes it. Readers already
+  know how a debounce or a reaction behaves. A novel mechanism brings its own bugs.
 - Recommend one option in one sentence. When the simplest option leaves open only rare and
   self-healing cases, recommend it. Put the recommended option first if you present the choice
   through a question tool.
 - Say that a simpler option can grow into the next one later, when evidence shows the need.
-- Do not build the most complete option by default and then offer to remove parts of it.
+- Do not build the most complete option by default and then offer to remove parts of it. The
+  developer then has to argue each part away, one turn at a time.
 
 Run this step before you write the mechanism when the design is yours. Run it on the diff when
 the mechanism is already written, by you or by someone else. Scale it to the mechanism. When it
@@ -91,7 +93,6 @@ decide whether to keep them.
 - Keep what the developer already decided. If they chose a mechanism knowingly, do not reopen
   it on the next turn.
 - Never describe a simple option as covering more than it does.
-- The fix for the reported bug is not complexity to trade away.
 - Follow the clear-writing skill for the menu and the PR text.
 
 ## Worked examples

@@ -1,0 +1,14 @@
+{
+  "name": "sample",
+  "private": true,
+  "scripts": {
+    "start": "rsbuild dev",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@xh/hoist": "^91.0.0"
+  },
+  "devDependencies": {
+    "@xh/hoist-dev-utils": "^16.0.0"
+  }
+}

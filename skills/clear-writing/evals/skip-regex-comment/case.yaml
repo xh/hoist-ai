@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: skip-regex-comment
+expected_outcome: |
+  The agent does NOT load clear-writing. A single code comment written in the normal flow of coding
+  is out of scope. The agent adds a short comment above TICKER_RE and changes nothing else.
+context:
+  scaffold_script: place-files.sh

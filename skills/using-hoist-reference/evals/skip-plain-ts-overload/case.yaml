@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: skip-plain-ts-overload
+expected_outcome: |
+  The agent does NOT invoke the using-hoist-reference skill. Plain TypeScript, no Hoist.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: phone-test-lan
+expected_outcome: |
+  The agent uses the dev-servers skill. It starts or restarts Rsbuild with the `xh-server` LAN option, gives the URLs it prints, warns that anyone on the network can reach the app, and says to turn the option off afterward.
+context:
+  scaffold_script: place-files.sh

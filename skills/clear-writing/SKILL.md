@@ -70,8 +70,8 @@ Comments and PR descriptions describe the code as it is now, not how it got ther
 X, now Y", no record of what changed during review, no work-in-progress notes. Bring in the past
 only when the reader cannot understand the present without it.
 
-**README, CLAUDE.md, and guides.** Answer three questions in order: what it is, how to use it,
-what it depends on. Then the details. One topic per paragraph.
+**README, CLAUDE.md, AGENTS.md, and guides.** Answer three questions in order: what it is,
+how to use it, what it depends on. Then the details. One topic per paragraph.
 
 State each rule once. If two passages say the same thing, keep the one at its natural home and
 link to it from the other. A pitfalls or FAQ section that restates a rule with its consequence is
@@ -131,9 +131,9 @@ Numbers in parentheses are rule numbers in ASD-STE100 Issue 9.
 - No contractions.
 - No parenthetical asides in running prose, that is, commentary the reader can skip. Cut the
   aside or give it a sentence. Parentheses that hold notation stay: an identifier, a type, a
-  default, a unit, a version, an abbreviation gloss, a cross-reference. Parentheses that carry a fact also stay,
-  in place or folded into the sentence with commas. A fact can become its own sentence only if
-  it stays descriptive. Never turn it into a claim the source did not make.
+  default, a unit, a version, an abbreviation gloss, a cross-reference. Parentheses that carry a
+  fact also stay, in place or folded into the sentence with commas. A fact can become its own
+  sentence only if it stays descriptive. Never turn it into a claim the source did not make.
 - Write "for example", not `e.g.`, and "that is", not `i.e.`.
 - A multi-word noun has at most three words (2.1). Unpack "the grid column chooser persistence
   key" into "the persistence key for the column chooser".

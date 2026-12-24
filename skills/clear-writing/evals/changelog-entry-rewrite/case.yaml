@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: changelog-entry-rewrite
+expected_outcome: |
+  The agent loads clear-writing and rewrites only the run-on bug fix entry in CHANGELOG.md. The new
+  entry has no em dashes, no semicolons, and no sentence over 25 words. It keeps the facts: a saved
+  column order now survives a reload, and a race at startup caused the bug. The agent lints the
+  text and reports the score. The other entries stay as they were.
+context:
+  scaffold_script: place-files.sh

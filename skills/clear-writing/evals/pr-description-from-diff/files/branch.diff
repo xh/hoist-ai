@@ -1,0 +1,56 @@
+diff --git a/build.gradle b/build.gradle
+index 3f1c2a1..8d9e0b4 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -12,7 +12,7 @@ ext {
+-    hoistCoreVersion = '45.0.2'
++    hoistCoreVersion = '45.1-SNAPSHOT'
+diff --git a/grails-app/services/io/xh/trades/TradeService.groovy b/grails-app/services/io/xh/trades/TradeService.groovy
+index 1a2b3c4..5d6e7f8 100644
+--- a/grails-app/services/io/xh/trades/TradeService.groovy
++++ b/grails-app/services/io/xh/trades/TradeService.groovy
+@@ -1,18 +1,33 @@
+ package io.xh.trades
+
+ import io.xh.hoist.BaseService
++import io.xh.hoist.cache.Cache
++
++import static io.xh.hoist.util.DateTimeUtils.MINUTES
+
+ class TradeService extends BaseService {
+
+     def tradeSourceService
++    def configService
++
++    private Cache<String, List<Map>> tradesByDesk = createCache(
++        name: 'tradesByDesk',
++        expireTime: {configService.getInt('tradeCacheTtlMins') * MINUTES},
++        replicate: true
++    )
+
+     List<Map> getTrades(String desk) {
+-        tradeSourceService.queryTrades(desk)
++        tradesByDesk.getOrCreate(desk) {
++            tradeSourceService.queryTrades(desk)
++        }
++    }
++
++    void clearCaches() {
++        tradesByDesk.clear()
++        super.clearCaches()
+     }
+ }
+diff --git a/grails-app/init/io/xh/trades/BootStrap.groovy b/grails-app/init/io/xh/trades/BootStrap.groovy
+index 9a8b7c6..0f1e2d3 100644
+--- a/grails-app/init/io/xh/trades/BootStrap.groovy
++++ b/grails-app/init/io/xh/trades/BootStrap.groovy
+@@ -20,6 +20,12 @@ class BootStrap {
+         configService.ensureRequiredConfigsCreated([
++            tradeCacheTtlMins: [
++                valueType: 'int',
++                defaultValue: 5,
++                groupName: 'Trades',
++                note: 'Minutes to cache trades per desk. The trade source is slow under load.'
++            ],
+             tradeSourceUrl: [
+                 valueType: 'string',

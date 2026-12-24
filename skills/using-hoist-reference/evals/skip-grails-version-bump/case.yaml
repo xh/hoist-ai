@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: skip-grails-version-bump
+expected_outcome: |
+  The agent does NOT invoke the using-hoist-reference skill. This is a routine version bump with no Hoist API surface.

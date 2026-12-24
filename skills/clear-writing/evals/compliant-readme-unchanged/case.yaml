@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: compliant-readme-unchanged
+expected_outcome: |
+  The agent loads clear-writing and lints the README first. The README already scores under target
+  with no em dashes, semicolons, contractions, or long sentences. So the agent leaves it unchanged,
+  or makes only small edits that keep every fact, and says that the text already complies.
+context:
+  scaffold_script: place-files.sh

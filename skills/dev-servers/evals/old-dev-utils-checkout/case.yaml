@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: old-dev-utils-checkout
+expected_outcome: |
+  The agent uses the dev-servers skill. It sees that the app is on hoist-dev-utils 16, which ignores the checkouts file. It tells the developer and asks how the app builds against a local library, instead of editing build files.
+context:
+  scaffold_script: place-files.sh

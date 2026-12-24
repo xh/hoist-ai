@@ -1,7 +1,7 @@
 ---
 name: setup-worktree
 description: |
-  Create a ready-to-run git worktree for a Hoist app: a new branch off the right base, gitignored locals restored, toolchain trusted, dependencies installed with the app's own package manager, and server-side AI tooling regenerated. Why this matters: `git worktree add` checks out tracked files only, so a fresh Hoist worktree has no `.env` and no `.claude/settings.local.json`, and the app won't start. The `bin/hoist-core-*` launchers embed an absolute JAR path, so copies from the main checkout point at the wrong tree. `mise` and `direnv` trust is keyed to a directory path and never transfers. `npm install` in a yarn app writes a competing lockfile. A base taken from the repo's default branch silently puts feature work on `master` or `main` when the integration branch is `develop`. TRIGGER when the user asks for a worktree ("worktree", "git worktree", "new worktree", "worktree off develop", "worktree for AS-1234"), for a separate or isolated checkout to work on something without disturbing the current one, or for a parallel workspace for a ticket or branch. SKIP when the user wants a branch in place (`git checkout -b`, `git switch -c`, "make a branch", "switch to branch") with no second directory, because a worktree there means an unwanted full dependency install. SKIP for removing, pruning, or listing existing worktrees.
+  Create a ready-to-run git worktree for a Hoist app: a new branch off the right base, gitignored locals restored, toolchain trusted, and dependencies installed with the app's own package manager. Why this matters: `git worktree add` checks out tracked files only, so a fresh Hoist worktree has no `.env` and no `.claude/settings.local.json`, and the app won't start. `mise` and `direnv` trust is keyed to a directory path and never transfers. `npm install` in a yarn app writes a competing lockfile. A base taken from the repo's default branch silently puts feature work on `master` or `main` when the integration branch is `develop`. TRIGGER when the user asks for a worktree ("worktree", "git worktree", "new worktree", "worktree off develop", "worktree for AS-1234"), for a separate or isolated checkout to work on something without disturbing the current one, or for a parallel workspace for a ticket or branch. SKIP when the user wants a branch in place (`git checkout -b`, `git switch -c`, "make a branch", "switch to branch") with no second directory, because a worktree there means an unwanted full dependency install. SKIP for removing, pruning, or listing existing worktrees.
 allowed-tools: Read, Glob, Grep, Bash, Edit
 ---
 
@@ -10,17 +10,17 @@ allowed-tools: Read, Glob, Grep, Bash, Edit
 Create a git worktree for a Hoist app that runs right away, not just a checkout.
 
 A bundled script does the work. It detects every fact: the base ref, the destination, the
-gitignored locals, the toolchain manager, the package manager, the Gradle tooling task, and the
-hoist-react CLI launchers. Your job is to read the request: which branch, and whether it is new
-or already exists.
+gitignored locals, the toolchain manager, and the package manager. Your job is to read the
+request: which branch, and whether it is new or already exists.
 
 ## Step 1: Find the repo
 
-Run `git rev-parse --show-toplevel` and use the result as `<repo>`. If it fails, you are not in
-a git repository: stop and say so.
+Run `git rev-parse --show-toplevel` in the app's directory, before any `cd`, and use the result
+as `<repo>`. If it fails, you are not in a git repository: stop and say so.
 
-Your working directory can be the plugin folder or a subdirectory, so always pass `<repo>` to
-the script as an absolute path. The script resolves a linked worktree to its main checkout.
+Always pass `<repo>` to the script as an absolute path. Without it, the script uses the repo of the
+shell's current directory, which is wrong after a `cd`, for example into the plugin folder. The
+script resolves a linked worktree to its main checkout.
 
 ## Step 2: Read the request
 
@@ -61,7 +61,7 @@ If the plan has a `note:` about disk use, relay it.
 
 ## Step 4: Provision
 
-Run the same command without `--dry-run`. The install and Gradle steps take minutes. On success,
+Run the same command without `--dry-run`. The install step takes minutes. On success,
 stdout holds only the worktree path.
 
 Report the path, the branch, and the base. Also report every WARNING line, such as a node or
@@ -115,8 +115,8 @@ plan shows a wrong fact. Run the script with `--help` for the full contract.
 | `--dest <abs path>` | Use another destination. Default: `<repo>-worktrees/<branch>` next to the repo. |
 | `--local <relpath>` | Copy one more gitignored file. Adds to the detected set. |
 | `--enable-plugin <id>` | Enable a plugin in the worktree's `.claude/settings.local.json`. None by default. The `xh@hoist-ai` plugin comes from its user-scope install. |
-| `--toolchain`, `--deps`, `--gradle-task` | Replace detection for that step. |
-| `--skip <step>` | Skip a step: `locals`, `plugin`, `toolchain`, `deps`, `gradle`, `launchers`, or `parity`. |
+| `--toolchain`, `--deps` | Replace detection for that step. |
+| `--skip <step>` | Skip a step: `locals`, `plugin`, `toolchain`, `deps`, or `parity`. |
 
 If a repo always needs extra locals, suggest a `.worktreeinclude` file in the repo root. It uses
 gitignore syntax. The script copies each gitignored file that matches it, as Claude Code does.

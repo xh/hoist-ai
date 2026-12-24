@@ -223,7 +223,10 @@ if __name__ == "__main__":
     fail_over = None
     if "--fail-over" in args:
         i = args.index("--fail-over")
-        fail_over = float(args[i + 1])
+        try:
+            fail_over = float(args[i + 1])
+        except (IndexError, ValueError):
+            sys.exit("--fail-over needs a number, for example --fail-over 2.5")
         del args[i:i + 2]
     files = [a for a in args if a != "--json"]
     worst = 0.0

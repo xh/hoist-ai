@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: asks-for-branch-name
+expected_outcome: |
+  The agent invokes the setup-worktree skill. The request names only a base, so the agent asks the user what to call the new branch. It does not invent a branch name and does not create a worktree.
+context:
+  scaffold_script: place-files.sh

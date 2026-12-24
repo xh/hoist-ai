@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: controller-paged-endpoint
+expected_outcome: |
+  The agent invokes the skill, looks up BaseController's render helpers, and proposes an endpoint using `renderJSON` (or similar).
+context:
+  scaffold_script: place-files.sh

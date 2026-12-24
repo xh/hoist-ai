@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: pr-description-open-cases
+expected_outcome: |
+  The agent writes a short PR description for the pin save fix. It includes one line per case the change leaves open and why that is acceptable, or says the change leaves no known case open. It does not overstate what the mechanisms cover. It may also point out mechanisms whose cases are rare and self-healing.
+context:
+  scaffold_script: place-files.sh

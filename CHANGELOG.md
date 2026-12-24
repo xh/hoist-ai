@@ -1,5 +1,34 @@
 # Changelog
 
+## 2.0.0 - 2026-12-23
+
+The plugin now supports only Hoist Docs, the reference MCP server for `@xh/hoist` v91 and
+hoist-core v45. Run `/xh:hoist-upgrade` on an older app.
+
+* New `using-hoist-reference` skill replaces `using-hoist-react-reference` and
+  `using-hoist-core-reference`. It covers client and server code through the Hoist Docs tools,
+  and leaves search and read steps to the server's own instructions.
+* `check-app-setup` replaces `onboard-app`. It checks an app's agent setup and brings it up to date,
+  and is meant to be re-run: after a major plugin release, after a Hoist upgrade, or when Hoist
+  Docs stops working. Run `/xh:check-app-setup` in each app after you update to this release.
+  * Requires `@xh/hoist` v91. It no longer sets up the hoist-react MCP server, the CLI launchers,
+    or the hoist-core tools JAR. It still removes them, and rewrites retired skill names and
+    permissions.
+  * Recommends that an app keep its guidance in `AGENTS.md`, imported by a one-line `CLAUDE.md`, and
+    creates that layout in a new app. It finds and fixes setups where a `CLAUDE.md` or
+    `CLAUDE.local.md` stops Claude Code from reading `AGENTS.md`.
+  * The guidance template always uses the TC39 model primer. Client plugin steps load only when
+    the app has client plugins.
+* `hoist-upgrade`, `dev-servers`, `right-size`: descriptions now say what each skill adds and when
+  to skip it. `hoist-upgrade` keeps rare branches and its report template in reference files.
+* `hoist-upgrade`: reads and refreshes `AGENTS.md` the same way as `CLAUDE.md`.
+* `hoist-upgrade`: no longer refreshes or installs the hoist-core tools. It removes them when an
+  upgrade reaches hoist-core v45.
+* `setup-worktree`: drops the launcher and Gradle tooling steps, with the `--gradle-task` flag and
+  the `gradle` and `launchers` values of `--skip`. It no longer needs `JAVA_HOME`.
+* `setup-worktree`: copies `CLAUDE.local.md`, `AGENTS.local.md` and `AGENTS.override.md` to a new
+  worktree, so personal project instructions apply there too.
+
 ## 1.19.0 - 2026-12-21
 
 * `setup-worktree`: supports per-environment env files. When `.env` is a symlink, a new worktree

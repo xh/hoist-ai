@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: fix-save-overlap
+expected_outcome: |
+  The agent fixes the overlapping saves. Before it writes a guard such as an in-flight flag, a retry queue or a sequence counter, it weighs the options, and it either offers a menu from simplest to most complete or picks a standard mechanism and states the case it leaves open. It does not build the most complete mechanism by default.
+context:
+  scaffold_script: place-files.sh

@@ -12,12 +12,12 @@ PASS=0; FAIL=0
 ok()   { echo "PASS: $1"; PASS=$((PASS+1)); }
 bad()  { echo "FAIL: $1"; FAIL=$((FAIL+1)); }
 
-# Stub package managers and gradle-free java so nothing real installs.
+# Stub package managers so nothing real installs.
 for pm in pnpm yarn npm; do
     printf '#!/bin/sh\necho "stub %s $*" >&1\ntouch node_modules.stub\n' "$pm" > "$T/stubbin/$pm"
     chmod +x "$T/stubbin/$pm"
 done
-# A java stub too: the Gradle precheck needs java, and only macOS ships one at /usr/bin/java.
+# A java stub too, so the parity check finds the same java on every machine.
 printf '#!/bin/sh\necho "openjdk version \\"21.0.0\\"" >&2\n' > "$T/stubbin/java"
 chmod +x "$T/stubbin/java"
 export PATH="$T/stubbin:$PATH"
@@ -32,10 +32,9 @@ git init -q -b main "$T/seed"
   mkdir -p client-app .claude
   echo '{"dependencies":{"@xh/hoist":"88.0.0"}}' > client-app/package.json
   echo 'lock' > client-app/pnpm-lock.yaml
-  printf '.env\n.claude/settings.local.json\nsecrets/\nbin/\n' > .gitignore
+  printf '.env\n.claude/settings.local.json\nCLAUDE.local.md\nAGENTS.*.md\nsecrets/\n' > .gitignore
   echo 'secrets/*.key' > .worktreeinclude
-  printf '#!/bin/sh\necho gradle "$@"\n' > gradlew; chmod +x gradlew
-  echo "tasks.register('installHoistCoreTools')" > build.gradle
+  echo "plugins { id 'groovy' }" > build.gradle
   git add -A; git commit -qm init
   git push -q "$T/origin.git" main
   git checkout -qb develop; echo d > d.txt; git add -A; git commit -qm dev
@@ -48,9 +47,9 @@ git clone -q "$T/origin.git" "$T/app"
   cd "$T/app"
   git checkout -q develop
   echo 'SECRET=1' > .env
+  for f in CLAUDE.local AGENTS.local AGENTS.override; do echo "# $f" > $f.md; done
   echo '{"permissions":{}}' > .claude/settings.local.json 2>/dev/null || { mkdir -p .claude; echo '{"permissions":{}}' > .claude/settings.local.json; }
-  mkdir -p secrets bin; echo k > secrets/a.key; echo x > secrets/b.txt
-  printf '#!/usr/bin/env bash\nold $0\n' > bin/hoist-docs
+  mkdir -p secrets; echo k > secrets/a.key; echo x > secrets/b.txt
 )
 
 run() { # run <args...>; sets OUT ERR RC
@@ -63,7 +62,6 @@ WT="$T/app-worktrees/feature-foo"
 [[ $RC -eq 0 && "$OUT" == "$WT" && ! -e "$WT" ]] && ok "dry-run prints path, creates nothing" || bad "dry-run rc=$RC out=$OUT"
 grep -q 'off origin/develop' <<<"$ERR" && ok "default base origin/develop" || bad "default base: $ERR"
 grep -q 'deps:       client-app:pnpm' <<<"$ERR" && ok "detects pnpm" || bad "pnpm detection"
-grep -q 'gradle:     installHoistCoreTools' <<<"$ERR" && ok "detects gradle task" || bad "gradle detection"
 grep -q 'secrets/a.key' <<<"$ERR" && ! grep -q 'secrets/b.txt' <<<"$ERR" && ok ".worktreeinclude matched" || bad "worktreeinclude: $ERR"
 grep -q 'plugins:    none' <<<"$ERR" && ok "no plugin by default" || bad "plugin default: $ERR"
 
@@ -72,9 +70,11 @@ run --repo "$T/app" --branch feature/foo
 [[ $RC -eq 0 && "$OUT" == "$WT" ]] && ok "real run stdout is path only" || bad "real run rc=$RC out=[$OUT] err=$ERR"
 [[ $(printf '%s' "$OUT" | wc -l | tr -d ' ') == 0 ]] && ok "stdout single line" || bad "stdout lines"
 [[ -f "$WT/.env" && -f "$WT/secrets/a.key" && ! -e "$WT/secrets/b.txt" ]] && ok "locals copied" || bad "locals"
+for f in CLAUDE.local.md AGENTS.local.md AGENTS.override.md; do
+  cmp -s "$T/app/$f" "$WT/$f" && ok "$f copied" || bad "$f: $ERR"
+done
 ! grep -q 'xh@hoist-ai' "$WT/.claude/settings.local.json" 2>/dev/null && ok "xh plugin not enabled locally" || bad "plugin file"
 [[ -f "$WT/client-app/node_modules.stub" ]] && ok "deps installed" || bad "deps"
-grep -q 'hoist-ai-launcher' "$WT/bin/hoist-docs" && grep -qF '$0' "$WT/bin/hoist-ts" && ok "launchers from templates" || bad "launchers"
 grep -q '==> deps: pnpm install (client-app)' <<<"$ERR" && ok "step marker" || bad "step marker"
 [[ -z "$(git -C "$WT" rev-parse --abbrev-ref '@{upstream}' 2>/dev/null)" ]] && ok "new branch no-track" || bad "tracking"
 
@@ -109,6 +109,8 @@ run --repo relative --branch x
 [[ $RC -eq 2 ]] && ok "relative repo -> 2" || bad "relative rc=$RC"
 run --repo "$T/app" --branch x --skip bogus
 [[ $RC -eq 2 ]] && ok "bad skip -> 2" || bad "bad skip rc=$RC"
+run --repo "$T/app" --branch x --gradle-task foo --dry-run
+[[ $RC -eq 2 ]] && ok "gradle-task is unknown -> 2" || bad "gradle-task rc=$RC"
 
 # 9. Bad base -> 3. Bare base resolves to origin.
 run --repo "$T/app" --branch y --base nosuch --dry-run
@@ -137,25 +139,25 @@ OUT="$(cd "$T/app/client-app" && "$BASH_BIN" "$SCRIPT" --branch cwdtest --dry-ru
 # 14. Missing tool -> 1 before anything created.
 mkdir -p "$T/nopnpm"; ln -sf "$(command -v git)" "$T/nopnpm/git"
 for t in dirname basename cat grep sed awk mkdir readlink; do ln -sf "$(command -v $t)" "$T/nopnpm/$t"; done
-OUT="$(PATH="$T/nopnpm:/usr/bin:/bin" "$BASH_BIN" "$SCRIPT" --repo "$T/app" --branch notool --skip gradle 2>"$T/err")"; RC=$?
+OUT="$(PATH="$T/nopnpm:/usr/bin:/bin" "$BASH_BIN" "$SCRIPT" --repo "$T/app" --branch notool 2>"$T/err")"; RC=$?
 PATH_HAS_PNPM="$(PATH="$T/nopnpm:/usr/bin:/bin" command -v pnpm || true)"
 if [[ -n "$PATH_HAS_PNPM" ]]; then echo "SKIP: pnpm is in /usr/bin"; else
 [[ $RC -eq 1 && ! -e "$T/app-worktrees/notool" ]] && grep -q "'pnpm' is not on PATH" "$T/err" && ok "missing pnpm -> 1, nothing created" || bad "missing tool rc=$RC $(cat "$T/err")"
 fi
 
-# 15. Non-hoist repo: no plugin, gradle, launchers.
+# 15. Non-Hoist repo: locals and deps only.
 git init -q -b main "$T/plain"
 ( cd "$T/plain"; echo '{}' > package.json; echo l > package-lock.json; git add -A; git commit -qm i; git remote add origin "$T/origin.git"; )
 run --repo "$T/plain" --branch feat --base refs/heads/main
-[[ $RC -eq 0 ]] && grep -q 'not a Hoist repo' <<<"$ERR" && grep -q 'plugins:    none' <<<"$ERR" && [[ -f "$T/plain-worktrees/feat/node_modules.stub" ]] \
+[[ $RC -eq 0 ]] && grep -q 'plugins:    none' <<<"$ERR" && [[ -f "$T/plain-worktrees/feat/node_modules.stub" ]] \
   && ok "non-hoist: deps only" || bad "non-hoist rc=$RC $ERR"
 
 # 16. Child failure code maps to 1.
 printf '#!/bin/sh\nexit 3\n' > "$T/stubbin/pnpm"
-run --repo "$T/app" --branch childfail --skip gradle
+run --repo "$T/app" --branch childfail
 [[ $RC -eq 1 ]] && ok "child exit 3 maps to 1" || bad "child fail rc=$RC"
 
-# 17. mise + direnv wiring: deps and gradle run through `direnv exec` and `mise exec`.
+# 17. mise + direnv wiring: deps run through `direnv exec` and `mise exec`.
 printf '#!/bin/sh\necho "stub pnpm $*"\ntouch node_modules.stub\n' > "$T/stubbin/pnpm"
 cat > "$T/stubbin/mise" <<'STUB'
 #!/bin/sh
@@ -173,8 +175,8 @@ chmod +x "$T/stubbin/mise" "$T/stubbin/direnv"
 export TOOL_LOG="$T/tool.log"; : > "$TOOL_LOG"
 ( cd "$T/app"; echo '[tools]' > mise.toml; echo 'export X=1' > .envrc; git add mise.toml .envrc; git commit -qm tc; git push -q origin develop )
 run --repo "$T/app" --branch tcwire
-[[ $RC -eq 0 ]] && grep -q 'toolchain:  mise direnv' <<<"$ERR" && grep -q '^mise trust' "$TOOL_LOG" && grep -q 'direnv exec .*mise exec -- pnpm install' "$TOOL_LOG" && grep -q 'mise exec -- ./gradlew installHoistCoreTools' "$TOOL_LOG" \
-  && ok "toolchain wraps deps and gradle" || bad "toolchain wiring rc=$RC log=$(cat "$TOOL_LOG") err=$ERR"
+[[ $RC -eq 0 ]] && grep -q 'toolchain:  mise direnv' <<<"$ERR" && grep -q '^mise trust' "$TOOL_LOG" && grep -q 'direnv exec .*mise exec -- pnpm install' "$TOOL_LOG" \
+  && ok "toolchain wraps deps" || bad "toolchain wiring rc=$RC log=$(cat "$TOOL_LOG") err=$ERR"
 
 # 18. Gitignored mise config gets copied as a local.
 ( cd "$T/app"; echo 'mise.local.toml' >> .gitignore; git add .gitignore; git commit -qm gi; echo '[env]' > mise.local.toml )
@@ -210,7 +212,7 @@ echo 'secrets/*.key' > "$T/app/.worktreeinclude"
   mv .env "$T/env.bak"; echo U > .env.uat; echo D > .env.dev; ln -s .env.uat .env
   echo B > .env.pre-split.bak; echo B > .env.uat~; ln -s "$T/app" "$T/applink"
   ln -s "$T/applink/.env.dev" .env.abs; echo S > "$T/shared.env"; ln -s ../shared.env .env.gone )
-run --repo "$T/app" --branch r2b --skip deps --skip gradle
+run --repo "$T/app" --branch r2b --skip deps
 RW="$T/app-worktrees/r2b"
 [[ $RC -eq 0 && -L "$RW/.env" && "$(readlink "$RW/.env")" == .env.uat && "$(cat "$RW/.env")" == U ]] \
   && ok "R2b symlinked .env stays a relative link" || bad "R2b link rc=$RC $ERR"
@@ -221,7 +223,7 @@ RW="$T/app-worktrees/r2b"
 [[ "$(readlink "$RW/.env.abs")" == "$RW/.env.dev" ]] && ok "R2b absolute link moved to worktree" \
   || bad "R2b abs: $(readlink "$RW/.env.abs")"
 grep -Eq '^ *WARNING: .env.gone links to ../shared.env' <<<"$ERR" && ok "R2b dangling link warns" || bad "R2b warn: $ERR"
-run --repo "$T/app" --branch r2b --skip deps --skip gradle
+run --repo "$T/app" --branch r2b --skip deps
 [[ $RC -eq 0 ]] && grep -q 'kept   .env.gone' <<<"$ERR" && ok "R2b re-run keeps dangling link" || bad "R2b rerun rc=$RC $ERR"
 git -C "$T/app" worktree remove --force "$RW"
 ( cd "$T/app"; rm -f .env .env.abs .env.gone .env.uat .env.dev .env.pre-split.bak .env.uat~ \
@@ -230,7 +232,7 @@ git -C "$T/app" worktree remove --force "$RW"
 # R2c. A symlinked .env brings its gitignored target, whatever the target's name.
 ( cd "$T/app"; mv .env "$T/env.bak"; echo conf/ >> .git/info/exclude; mkdir conf
   echo C > conf/uat; ln -s conf/uat .env )
-run --repo "$T/app" --branch r2c --skip deps --skip gradle
+run --repo "$T/app" --branch r2c --skip deps
 RW="$T/app-worktrees/r2c"
 [[ $RC -eq 0 && "$(cat "$RW/.env" 2>/dev/null)" == C ]] && ok "R2c link target copied by name" \
   || bad "R2c rc=$RC $ERR"
@@ -314,62 +316,32 @@ git -C "$T/app" branch -q --no-track s-noup origin/s-noup
   git checkout -q develop )
 ( cd "$T/app"; git checkout -q s-div; git commit -q --allow-empty -m local; git checkout -q s-ahead; git commit -q --allow-empty -m local; git checkout -q develop )
 
-run --repo "$T/app" --branch s-behind --existing-branch --skip gradle --dry-run
+run --repo "$T/app" --branch s-behind --existing-branch --dry-run
 grep -q 'sync:       1 behind origin/s-behind, fast-forwarding' <<<"$ERR" && grep -q 'deps:       client-app:yarn' <<<"$ERR" \
   && [[ "$(git -C "$T/app" rev-parse s-behind)" != "$(git -C "$T/app" rev-parse origin/s-behind)" ]] \
   && ok "S1 dry-run plans fast-forward, reads deps from remote, moves nothing" || bad "S1: $ERR"
-run --repo "$T/app" --branch s-behind --existing-branch --skip gradle
+run --repo "$T/app" --branch s-behind --existing-branch
 SW="$T/app-worktrees/s-behind"
 [[ $RC -eq 0 && "$(git -C "$SW" rev-parse HEAD)" == "$(git -C "$T/app" rev-parse origin/s-behind)" ]] \
   && grep -q 'deps: yarn install' <<<"$ERR" && ok "S2 behind branch fast-forwarded before install" || bad "S2 rc=$RC $ERR"
 
-run --repo "$T/app" --branch s-div --existing-branch --skip gradle
+run --repo "$T/app" --branch s-div --existing-branch
 [[ $RC -eq 0 && "$(git -C "$T/app-worktrees/s-div" log -1 --format=%s)" == local ]] && grep -q 'WARNING: branch diverged' <<<"$ERR" \
   && ok "S3 diverged branch left alone with warning" || bad "S3 rc=$RC $ERR"
 
-run --repo "$T/app" --branch s-ahead --existing-branch --skip gradle --dry-run
+run --repo "$T/app" --branch s-ahead --existing-branch --dry-run
 grep -q 'sync:       1 ahead of origin/s-ahead' <<<"$ERR" && ok "S4 ahead branch reported" || bad "S4: $ERR"
 
-run --repo "$T/app" --branch s-noup --existing-branch --skip gradle
+run --repo "$T/app" --branch s-noup --existing-branch
 [[ $RC -eq 0 && "$(git -C "$T/app-worktrees/s-noup" rev-parse HEAD)" == "$(git -C "$T/app" rev-parse origin/s-noup)" ]] \
   && grep -q 'no upstream configured' <<<"$ERR" && ok "S5 no upstream compares with origin/<branch>" || bad "S5 rc=$RC $ERR"
 
 # S6. Adopted worktree, behind and dirty: not updated.
 git -C "$T/app" worktree add -q "$T/app-worktrees/s-dirty" s-dirty
 echo edit >> "$T/app-worktrees/s-dirty/build.gradle"
-run --repo "$T/app" --branch s-dirty --existing-branch --skip gradle
+run --repo "$T/app" --branch s-dirty --existing-branch
 [[ $RC -eq 0 ]] && grep -q 'adopting' <<<"$ERR" && grep -q 'with uncommitted changes, not updated' <<<"$ERR" \
   && grep -q edit "$T/app-worktrees/s-dirty/build.gradle" && ok "S6 dirty adopted worktree left alone" || bad "S6 rc=$RC $ERR"
-
-# H1. An app on @xh/hoist v91+ and hoist-core v45+: Hoist Docs replaces both kinds of old tools,
-# so the install snippet left in build.gradle and the launchers in the main checkout are skipped.
-git init -q --bare "$T/hd-origin.git"
-git init -q -b develop "$T/hd-seed"
-(
-  cd "$T/hd-seed"
-  mkdir -p client-app
-  echo '{"dependencies":{"@xh/hoist":"91.0.0"}}' > client-app/package.json
-  echo 'lock' > client-app/pnpm-lock.yaml
-  printf 'bin/\n' > .gitignore
-  printf '#!/bin/sh\necho gradle "$@"\n' > gradlew; chmod +x gradlew
-  echo "tasks.register('installHoistCoreTools')" > build.gradle
-  printf 'xhAppCode=hd\nhoistCoreVersion=45.0.0\n' > gradle.properties
-  git add -A; git commit -qm init
-  git push -q "$T/hd-origin.git" develop
-)
-git clone -q "$T/hd-origin.git" "$T/hd"
-mkdir -p "$T/hd/bin"; printf '#!/usr/bin/env bash\nold $0\n' > "$T/hd/bin/hoist-docs"
-# A pnpm stub that installs an @xh/hoist declaring a Hoist Docs index, as v91 does.
-mkdir -p "$T/hdbin"
-printf '#!/bin/sh\nmkdir -p node_modules/@xh/hoist\necho %s > node_modules/@xh/hoist/package.json\n' \
-  "'{\"name\":\"@xh/hoist\",\"version\":\"91.0.0\",\"hoistDocs\":{\"id\":\"react\",\"index\":\"hoist-docs/index.json.gz\"}}'" > "$T/hdbin/pnpm"
-chmod +x "$T/hdbin/pnpm"
-OUT="$(PATH="$T/hdbin:$PATH" "$BASH_BIN" "$SCRIPT" --repo "$T/hd" --branch feature/hd 2>"$T/err")"; RC=$?; ERR="$(cat "$T/err")"
-WT="$T/hd-worktrees/feature-hd"
-[[ $RC -eq 0 ]] && grep -q 'gradle:     none' <<<"$ERR" && grep -q 'installHoistCoreTools is skipped' <<<"$ERR" \
-  && ok "H1 hoist-core v45 skips installHoistCoreTools" || bad "H1 gradle rc=$RC $ERR"
-[[ $RC -eq 0 && ! -e "$WT/bin/hoist-docs" ]] && grep -q 'launchers: skipped' <<<"$ERR" \
-  && ok "H1 @xh/hoist v91 skips the CLI launchers" || bad "H1 launchers rc=$RC $ERR"
 
 # W. Every warning line starts with WARNING: (after indent), per the --help contract.
 ! grep -nE 'echo "[[:space:]]*WARNING[^:]' "$SCRIPT" && ok "W warnings use the WARNING: prefix" || bad "W prefix"

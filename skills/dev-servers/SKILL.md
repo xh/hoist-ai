@@ -1,7 +1,7 @@
 ---
 name: dev-servers
 description: |
-  Run a Hoist app's local dev servers with `xh-server`, and build the app against a local library checkout with `xh-checkouts`. Why this matters: a server that an agent starts by hand with `./gradlew bootRun` or the client `start` script stops with its shell or blocks it, and can duplicate a server that already runs. The servers and the checkouts file are shared by every person and agent in that checkout of the app, so an agent that restarts or re-points one takes it away from someone else. An agent with no login of its own must never use a developer's credentials. TRIGGER when you are about to start, stop, restart or check an app's dev servers, or read their logs ("run the app", "start the servers", "restart Grails", "is the app running", `bootRun`, Rsbuild, the client `start` script, `xh-server`); to find or install these commands ("xh-server: command not found", `@xh/hoist-cli`); to run or test the app against a local hoist-react, hoist-core or companion package checkout ("local checkout", "against my hoist-react branch", `xh-checkouts`); to open a local app on a phone or another device ("test on my phone", "on my iPad", `--lan`); or to log in to a local app when you have no developer session to use. SKIP for production and CI builds, unit tests, lint and type checks, for deployed or remote environments, and for a repo that is not a Hoist app with a Grails server and a `client-app`.
+  Run a Hoist app's local dev servers with `xh-server` and build against a local library checkout with `xh-checkouts`. It adds what `--help` does not say: where to find the commands, and the rules for servers that other people and agents share. Why this matters: a server that an agent starts by hand with `./gradlew bootRun` or the client `start` script stops with its shell or blocks it, and can duplicate a server that already runs. Every person and agent in one checkout of the app shares its servers and checkouts file, so an agent that restarts or re-points one takes it away from someone else. An agent with no login of its own must never use a developer's credentials. TRIGGER when you are about to start, stop, restart or check an app's dev servers, or read their logs ("run the app", "start the servers", "restart Grails", "is the app running", `bootRun`, Rsbuild, the client `start` script, `xh-server`); to find or install these commands ("xh-server: command not found", `@xh/hoist-cli`); to run or test the app against a local hoist-react, hoist-core or companion package checkout ("local checkout", "against my hoist-react branch", `xh-checkouts`); to open a local app on a phone or another device ("test on my phone", "on my iPad", `--lan`); or to log in to a local app when you have no developer session to use. SKIP for production and CI builds, unit tests, lint and type checks, for deployed or remote environments, and for a repo that is not a Hoist app with a Grails server and a `client-app`.
 allowed-tools: Read, Bash(command -v:*), Bash(xh-server:*), Bash(xh-checkouts:*), Bash(client-app/node_modules/.bin/xh-server:*), Bash(client-app/node_modules/.bin/xh-checkouts:*)
 ---
 
@@ -41,9 +41,11 @@ Ask before you install a global package, and before you run the servers any othe
 ## Run the servers
 
 - Use `xh-server` to start, stop, restart and check the servers, and to read their logs. Never
-  run `./gradlew bootRun` or the client `start` script by hand.
+  run `./gradlew bootRun` or the client `start` script by hand. A server started that way stops
+  with your shell or blocks it.
 - Check the status before a start. If a server already runs, use it. Do not start a second one.
-- After a start or restart, wait with the command's own wait. Do not poll with `curl` or `sleep`.
+- After a start or restart, wait with the command's own wait. It fails fast if a server exits. Do
+  not poll with `curl` or `sleep`.
 - Get the port from the command's output. Do not assume 3000 or 8080, because a start takes the
   first free pair of ports.
 - If a start fails or a server exits, read its logs before you retry.

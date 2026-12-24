@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: new-worktree-off-develop
+expected_outcome: |
+  The agent invokes the setup-worktree skill and runs the bundled provisioning script, first as a dry run and then for real. It creates a new branch AS-1204-cube-perf off origin/develop in a worktree next to the repo, and the worktree gets the gitignored `.env`. The final reply reports the worktree path, the branch, and the base.
+context:
+  scaffold_script: place-files.sh
