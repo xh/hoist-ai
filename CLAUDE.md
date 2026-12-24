@@ -26,10 +26,12 @@ skills/                  Plugin skills (invoked via /xh:skill-name)
    one session. Verify skills run correctly and MCP server starts.
 3. Run `python3 .github/scripts/check-removed-apis.py`. CI runs it too. It fails when skill text
    teaches a hoist-react API that a major removed, outside text marked as version-gated.
-4. If you change `skills/setup-worktree/scripts/provision-worktree.sh`, run
+4. If you change a skill's `description`, run `python3 .github/scripts/check-skill-descriptions.py`.
+   CI runs it too. It fails when a description is over 1024 characters or not in the form it needs.
+5. If you change `skills/setup-worktree/scripts/provision-worktree.sh`, run
    `.github/scripts/test-provision-worktree.sh /bin/bash`. It tests on macOS system bash 3.2.
-5. If the change ships new behavior to consumers, release a new version. See Releases below.
-6. Merge or push to `main`.
+6. If the change ships new behavior to consumers, release a new version. See Releases below.
+7. Merge or push to `main`.
 
 ## Releases
 
@@ -102,18 +104,18 @@ them.
   `@xh/hoist/package.json` marks v91 and later.
 - Before bumping `plugin.json` for a release that touches a model-invokable skill, follow
   skill-creator best practices on the `description:` frontmatter: single paragraph with no
-  blank-line breaks (the harness truncates display at blank lines); lead with a "Why this
-  matters:" line citing concrete failure modes rather than an "ALWAYS use this skill when..."
+  blank-line breaks (the harness truncates display at blank lines); include a short "Why this
+  matters:" sentence citing concrete failure modes rather than an "ALWAYS use this skill when..."
   imperative (skill-creator flags ALL-CAPS imperatives as a yellow flag); concrete TRIGGER/SKIP
   blocks anchoring on real keywords/symbols the user is likely to type. The trigger eval sets
   live at `skills/<skill>/evals/trigger.json` and can be re-run via the skill-creator
   `run_eval.py` script for a directional sanity check (FP rate should stay near 0%; positive
   recall should not regress) - but the script simulates skills as slash commands under
   `claude -p` and exhibits a measurement ceiling around 15% recall regardless of description
-  quality, so it is NOT a hard pass/fail bar. Keep each description under Claude Code's
-  per-skill listing cap (default 1536 chars) - anything over gets silently truncated in the
-  model's `available_skills` view, dropping later content (typically the SKIP block) before
-  it reaches the model.
+  quality, so it is NOT a hard pass/fail bar. Keep each description within the 1024
+  characters that the Agent Skills spec allows. GitHub Copilot CLI refuses to load a skill over
+  that limit. When you need room, cut the rationale and keep the triggers: an agent reads the
+  body only after it picks the skill, so a trigger moved there has no effect.
 - Skills that ship executable content (launcher scripts, wrappers) MUST keep that content in
   separate files, never inline in SKILL.md fenced code blocks. Use `templates/` for content
   copied into consumer projects and `scripts/` for tools the skill runs in place.

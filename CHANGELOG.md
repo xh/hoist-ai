@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.1 - 2026-12-23
+
+* All skills: shorter descriptions, within the 1024 characters that the Agent Skills spec allows.
+  GitHub Copilot CLI refused to load any skill in the plugin before this change.
+
 ## 2.2.0 - 2026-12-23
 
 * `check-app-setup`: checks `@xh/hoist-dev-utils` against the newest release that the app's

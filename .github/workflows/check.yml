@@ -15,6 +15,13 @@ jobs:
       - name: Check skills for removed hoist-react APIs
         run: python3 .github/scripts/check-removed-apis.py
 
+  skill-descriptions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the length of skill descriptions
+        run: python3 .github/scripts/check-skill-descriptions.py
+
   # A change that reaches main must ship under a new version, or consumers never get it.
   # Pull requests into other branches, such as a staging branch, skip this check. A PR compares
   # with the current tip of main, so a re-run after main moves is still accurate.
