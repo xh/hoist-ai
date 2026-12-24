@@ -48,6 +48,18 @@
     "should_trigger": true
   },
   {
+    "query": "Style the summary cards on our Hoist dashboard: subtle background, a border, and muted text for the labels. The styles go in client-app/src/desktop/tabs/summary/SummaryTab.scss.",
+    "should_trigger": true
+  },
+  {
+    "query": "This status badge looks fine in light mode but is unreadable in dark mode. The color is hardcoded in client-app/src/desktop/Badge.scss. Fix it.",
+    "should_trigger": true
+  },
+  {
+    "query": "Which --xh- variable should I use for the background of a sidebar?",
+    "should_trigger": true
+  },
+  {
     "query": "Refactor `formatNumber` in plain-util.ts to be more concise. Don't introduce dependencies.",
     "should_trigger": false
   },
@@ -161,6 +173,10 @@
   },
   {
     "query": "Write a Liquibase migration that adds a `last_login_at` timestamp column to the users table. The changelog is at grails-app/migrations/changelog.groovy.",
+    "should_trigger": false
+  },
+  {
+    "query": "Change the link color to #0066cc in docs-site/styles.css. It's a static marketing site with no framework.",
     "should_trigger": false
   }
 ]

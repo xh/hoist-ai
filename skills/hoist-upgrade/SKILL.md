@@ -420,17 +420,16 @@ The app's agent docs can still teach APIs that the upgrade removed. `AGENTS.md` 
    these docs for the old patterns that each codemod replaced. Review any doc text that a codemod
    reported but did not change. Fix each hit, or record it as a judgment call if the text is
    project-specific.
-<!-- legacy-api:start -->
-2. If the upgrade lands on v88 or later and `AGENTS.md` or `CLAUDE.md` holds the Hoist primer from
-   `/xh:check-app-setup` (an "Architecture Primer" heading), judge the primer by its HoistModel
-   code example. If the example declares `@observable` or `@bindable` fields without `accessor`,
-   or calls `makeObservable(this)`, it teaches the decorators that v88 removed. Regenerate the
-   "Architecture Primer" and "Models and Decorators" sections. `Glob` for
-   `**/check-app-setup/templates/claude-md-base.md`, and follow the merge rules in that skill's
-   Phase 4 for an existing guidance file. Keep project-specific text, and show the developer the
-   diff before writing.
-<!-- legacy-api:end -->
-3. Commit any changes on their own:
+2. If `AGENTS.md` or `CLAUDE.md` holds the full Hoist primer from an older setup, marked by an
+   "Architecture Primer" heading, offer to replace it with the short rules that
+   `/xh:check-app-setup` writes now. The primer copies framework docs, so it goes stale with each
+   upgrade. `Glob` for `**/check-app-setup/SKILL.md`, and follow "the old full primer" in its
+   Phase 4. Show the developer the diff before you write it. If they keep the primer, fix it with
+   step 1.
+3. Describe the app as it is now. Do not add notes about the upgrade itself, such as "Hoist v92
+   removed X". Agents read them as permanent rules. They belong in the commit, the PR or the
+   upgrade report.
+4. Commit any changes on their own:
    ```bash
    git commit -am "Refresh agent docs for @xh/hoist v{TO}"
    ```

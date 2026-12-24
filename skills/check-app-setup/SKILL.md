@@ -72,7 +72,7 @@ package manager commands from `client-app/`.
    | `AGENTS.md` only | At risk. One developer's `CLAUDE.local.md` hides it. Phase 4 adds the import. |
    | `AGENTS.md`, and a `CLAUDE.md` that only mentions or links to it | Broken. Claude Code loads the pointer, not the guide. Phase 4 replaces the pointer with the import. |
    | Real content in both, no import | Broken. Claude Code never loads `AGENTS.md`. Ask how to merge them. |
-   | Real content in `CLAUDE.md` only, with or without an `AGENTS.md` that points to it | Works in Claude Code. Recommend the move to `AGENTS.md`. |
+   | Real content in `CLAUDE.md` only, with or without an `AGENTS.md` that points to it or imports it | Works in Claude Code. An `AGENTS.md` with `@CLAUDE.md` is the recommended layout in reverse, and tools that do not follow imports see no guidance. Recommend the move to `AGENTS.md`. |
 7. Query npm for the latest stable `@xh/hoist` version. `npm view` works whatever package
    manager the project uses:
    ```bash
@@ -283,16 +283,21 @@ Tell the developer to commit `.claude/settings.json`.
 
 ### Check This Machine's Install
 
-Run `claude plugin list --json` and keep the records with `id` `xh@hoist-ai`. If `claude` is not
-on the `PATH`, skip this check and put the install command in the Phase 6 report.
+Run `claude plugin list --json`. It lists records for every project on the machine. Keep the ones
+with `id` `xh@hoist-ai` that have `scope` `user`, or a `projectPath` in this repo or its worktrees.
+Ignore the rest. If `claude` is not on the `PATH`, skip this check and put the install command in
+the Phase 6 report.
 
 - **No record with `scope` `user`:** tell the developer the plugin has no user-scope install,
   give them `claude plugin install xh@hoist-ai --scope user`, and offer to run it for them. It
   takes effect in the next session. If they decline, put the command in the Phase 6 report.
+- **A `user` record with an older `version` than this plugin's:** read this plugin's version from
+  `.claude-plugin/plugin.json`, two folders above this skill's own folder. Tell the developer, and
+  offer to run `claude plugin update xh@hoist-ai --scope user`. It takes effect after a restart.
 - **Records with `scope` `project`:** expected. Claude Code adds one by itself when a session
   starts in a repo whose committed settings enable the plugin. Do not report them or remove them.
-- **Records with `scope` `local` and a `projectPath` in this repo or its worktrees:** they come
-  from an `xh@hoist-ai` entry in that folder's `.claude/settings.local.json`. Do not remove them
+- **Records with `scope` `local`:** they come from an `xh@hoist-ai` entry in that folder's
+  `.claude/settings.local.json`. Do not remove them
   now, because this session may be running from one. List them in the Phase 6 report, with the
   command to run from each `projectPath`: `claude plugin uninstall xh@hoist-ai --scope local`. It
   also removes the entry.
@@ -315,7 +320,9 @@ First fix the layout from Phase 1, step 6, so the Hoist sections land in the rig
   `AGENTS.md`, in place of any pointer there. If the title names the file, update it. Text that
   only applies to Claude Code can stay in `CLAUDE.md`, below the import. Other tools may not follow
   `@` imports, so name any that the moved text uses in the Phase 6 report. Then search the repo
-  for links to `CLAUDE.md`, and offer to point them at `AGENTS.md`.
+  for links to `CLAUDE.md`, and offer to point them at `AGENTS.md`. Check the repo's own rules for
+  each file first. An edit to a comment can require more, such as a chart version bump under
+  `helm/`. Tell the developer, and let them skip that file.
 - **Merge both files** (if the developer agreed): move the text that only `CLAUDE.md` has into
   `AGENTS.md`. Where the two disagree, ask which one is right.
 - **Add the import** when the guidance is in `AGENTS.md` and `CLAUDE.md` does not import it. Write
@@ -334,6 +341,12 @@ manager and Gradle, so the file does not go stale after an upgrade.
    - `{{PKG_MGR_INSTALL}}`: `yarn install`, `npm install`, or `pnpm install`, for the package
      manager from Phase 1.
    - `{{PKG_MGR_LINT}}`: `yarn lint`, `npm run lint`, or `pnpm lint`.
+   - `{{TYPE_CHECK}}`: the app's own script, if `scripts` in `client-app/package.json` has one that
+     runs `tsc` against the installed packages. The usual name is `typecheck`. Write it for the
+     package manager, for example `pnpm typecheck` or `npm run typecheck`. If there is no such
+     script, use `npx tsc --noEmit`.
+   - `{{TYPE_CHECK_LOCAL}}`: the app's own script that runs `xh-checkouts typecheck`, if it has one.
+     The usual name is `typecheck:local`. If there is no such script, use `xh-checkouts typecheck`.
    - `{{GRADLE_LOCKS}}`: if the app uses Gradle dependency locking (Phase 1, step 5), replace it
      with the line below. Add `-PrunHoistInline=false` to the command if the build reads
      `runHoistInline`. Otherwise delete the line.
@@ -345,26 +358,29 @@ manager and Gradle, so the file does not go stale after an upgrade.
    [references/client-plugins.md](references/client-plugins.md).
 3. If the guidance file exists:
    - Read the existing file.
-   - Check which of the template's sections it already has. Look for the headings
-     "Architecture Primer", "Models and Decorators", "Hoist Reference Skills", "hoist-core",
-     "Writing Style", "Commands" and "Client Plugins". Older runs used "MCP Tools" for the
-     reference section.
-   - Append only the sections that are missing. The existing text is the team's own, so do not
-     overwrite it or add a second copy of a section.
-   <!-- legacy-api:start -->
-   - **Exception: a stale model primer.** Hoist primer text that teaches pre-v88 decorators is
-     wrong for this app. Older runs of this skill put the HoistModel example inside "Architecture
-     Primer", not in a "Models and Decorators" section. Judge it by the primer's HoistModel code
-     example, not by prose that only names an API. The primer is stale if the example declares
-     `@observable` or `@bindable` fields without `accessor`, or calls `makeObservable(this)`.
-     Offer to replace the "Architecture Primer" and "Models and Decorators" sections with the
-     generated ones. Keep any project-specific text the user added inside them.
-   <!-- legacy-api:end -->
+   - Check which of the template's topics it already covers, under any heading. The template's own
+     headings are "hoist-react", "hoist-core", "Hoist Reference Skills", "Writing Style",
+     "Commands" and "Client Plugins". Older runs used "MCP Tools" for the reference section. A
+     mature file often covers the same topics under its own headings.
+   - Append a section only if the file does not cover its topic. The existing text is the team's
+     own, so do not overwrite it or add a second copy of a topic.
+   - If the file covers a topic under its own heading, compare the two. Offer only the lines that
+     add a fact or correct an error, and put them in the team's section. If the two disagree about
+     Hoist, check Hoist Docs or the docs in `client-app/node_modules/@xh/hoist/` to see which is
+     right.
+   - **Exception: the old full primer.** Older runs of this skill wrote a long "Architecture
+     Primer" section, some with a "Models and Decorators" section after it. They copy docs that
+     Hoist Docs serves for the installed version, so they go stale. Offer to replace both, and any
+     line that points to them, with the rules in the template's "hoist-react" section. Keep any
+     project-specific text the team added inside them.
    - **Exception: stale tooling text.** Text that names the tools from before Hoist Docs, or the
      old reference skills, is wrong for this app. **Agent docs** in
      [references/remove-old-tools.md](references/remove-old-tools.md) lists what to look for.
      Offer to replace the "Hoist Reference Skills" section with the generated one, and to fix
      each other sentence that names them. Keep project-specific text.
+   - **Exception: a stale "Commands" section.** Compare it with the generated one. Offer to add
+     the `xh-server` and `xh-checkouts` lines if they are missing, and to replace a plain `tsc`
+     command with the app's own type check script. Keep project-specific text.
    - Show the user what will be added or replaced before writing.
 4. If neither file existed: write the complete generated template to `./AGENTS.md`, and the import
    to `./CLAUDE.md`.
@@ -403,7 +419,7 @@ Display a final summary that separates what works now from what waits for a rest
 - **`.mcp.json`:** [Created | Updated (added entries: <list>) | Already configured]
 - **Plugin declaration:** [Added to `.claude/settings.json`: commit it | Turned on auto-update | Already present | Left alone: `hoist-ai` points at <source>]
 - **Skill permissions:** [Added `Skill(xh:...)` for <names> | Already present]
-- **Plugin install:** [User scope, version <v> | Installed at user scope: restart to load it | Not installed at user scope: run `claude plugin install xh@hoist-ai --scope user`]
+- **Plugin install:** [User scope, version <v> | User scope, version <v> is older than <v>: run `claude plugin update xh@hoist-ai --scope user` | Installed at user scope: restart to load it | Not installed at user scope: run `claude plugin install xh@hoist-ai --scope user`]
 - **Local installs:** [None | <projectPath>, version <v>: remove with `claude plugin uninstall xh@hoist-ai --scope local` from that folder]
 - **Client plugins:** [None detected | the lines from Phase 6 in references/client-plugins.md]
 

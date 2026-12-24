@@ -72,7 +72,14 @@ reads `runHoistInline`, add `-PrunHoistInline=false`.
 Read `claude-md-client-plugins.md` from the folder that holds `claude-md-base.md`, and append it
 to the generated text. Replace its placeholders:
 
-- `{{PLUGIN_TABLE}}`: one row per plugin, `| name | npm or Grails | version | what it provides |`.
+- `{{PLUGIN_TABLE}}`: one row per plugin, `| name | npm or Grails | what it provides | docs |`. Leave
+  out the version, because it goes stale. For the docs cell, find the plugin's main doc:
+  - **npm:** look for `docs/README.md` or `README.md` in the installed package. If its
+    `package.json` has a `hoistDocs` key, Hoist Docs serves the plugin. Give the doc id, which is
+    the key's `id`, a colon and the path, for example `acme:docs/README.md`. Otherwise give the
+    path under `client-app/node_modules/`.
+  - **Grails:** if Hoist Docs serves the plugin, give the doc id from `hoist-list-docs`.
+  - Read the doc to confirm that it exists and is useful. If there is none, write "None".
 - `{{PLUGIN_NOTES}}`: for each npm plugin, say whether it brings in `@xh/hoist` transitively, so
   that the app does not depend on `@xh/hoist` directly. For each Grails plugin, say whether it
   brings in `hoist-core`.

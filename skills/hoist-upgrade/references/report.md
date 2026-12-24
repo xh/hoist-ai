@@ -70,7 +70,7 @@ optional section that does not apply.
 ### Agent Docs
 {Include only if Phase 3j changed anything.}
 
-- {file}: {what changed, e.g. "regenerated the Hoist primer for TC39 decorators"}
+- {file}: {what changed, e.g. "replaced the full Hoist primer with the short rules"}
 
 ### Client Plugin Notes
 {Include only if client plugins were detected.}

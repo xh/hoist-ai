@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.1.0 - 2026-12-23
+
+* `check-app-setup`: the guidance template names the app's own type check script instead of a fixed
+  `tsc` command, and covers `xh-checkouts` for local library checkouts. A re-run offers to update an
+  existing Commands section.
+* `check-app-setup`: the guidance template replaces the full hoist-react primer with a few short
+  rules and a pointer to Hoist Docs, which match the installed version. A re-run, or
+  `hoist-upgrade`, offers to replace the full primer in an existing file.
+* `check-app-setup`, `using-hoist-reference`: tell agents to style with Hoist's theme and `--xh-*`
+  variables, not literal values. The reference skill now also loads for styling work.
+* `check-app-setup`: matches an existing guidance file by topic, not by heading, so it no longer
+  adds duplicate sections to a mature file.
+* `check-app-setup`: the Client Plugins section links each plugin's own docs and lists no versions.
+* `check-app-setup`: finds an outdated user-scope install of the plugin, and ignores installs that
+  belong to other projects.
+* `hoist-upgrade`: keeps notes about the upgrade itself out of `AGENTS.md` and `CLAUDE.md`.
+
 ## 2.0.0 - 2026-12-23
 
 The plugin now supports only Hoist Docs, the reference MCP server for `@xh/hoist` v91 and
