@@ -82,13 +82,15 @@ This will:
 4. Generate an AGENTS.md with Hoist conventions, or merge them into your existing AGENTS.md or
    CLAUDE.md (after your confirmation). It recommends AGENTS.md, imported by a one-line CLAUDE.md.
 5. Remove the reference tools that came before Hoist Docs, if the project still has them.
-6. Verify Hoist Docs: start it once and list the versions it serves.
+6. Check `@xh/hoist-dev-utils` against the app's `@xh/hoist` version, and offer an update. It also
+   offers to install or update `xh-server` and `xh-checkouts` on this machine.
+7. Verify Hoist Docs: start it once and list the versions it serves.
 
 ## Available Skills
 
 | Skill | Command | Description |
 |-------|---------|-------------|
-| App setup | `/xh:check-app-setup` | Check a Hoist app's agent setup and bring it up to date: Hoist Docs, shared settings, AGENTS.md and CLAUDE.md, and removal of retired tools. Safe to re-run |
+| App setup | `/xh:check-app-setup` | Check a Hoist app's agent and dev tool setup and bring it up to date: Hoist Docs, shared settings, AGENTS.md and CLAUDE.md, the `@xh/hoist-dev-utils` version, and removal of retired tools. Safe to re-run |
 | Upgrade | `/xh:hoist-upgrade` | Upgrade `@xh/hoist` across one or more major versions |
 | Worktree | `/xh:setup-worktree` | Create a runnable git worktree for a Hoist app |
 | Dev Servers | `/xh:dev-servers` | Rules for an app's dev servers and local library checkouts, through `xh-server` and `xh-checkouts` from the `@xh/hoist-cli` npm package. Loads itself when an agent is about to start, stop, restart or check them |

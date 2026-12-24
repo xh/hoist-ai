@@ -1,15 +1,15 @@
 ---
 name: check-app-setup
 description: |
-  Check a Hoist app's agent setup and bring it up to date with the current `xh` plugin and Hoist release: the Hoist Docs MCP server (`@xh/hoist-docs` in `client-app` and `.mcp.json`), the plugin declaration and skill permissions in the committed `.claude/settings.json`, the Hoist sections of AGENTS.md or CLAUDE.md, and removal of retired tools and skill names. It fixes what it finds and asks before it changes the build. Safe to re-run: use it after a major plugin release, after a Hoist upgrade, or when Hoist Docs stops working. Why this matters: without Hoist Docs, agents guess at the Hoist API and write code that compiles and then fails at runtime. Old `hoist-react` and `hoist-core` MCP entries and `bin/hoist-*` launchers run files that v91 no longer ships, so they fail in every session. Stale skill names send agents to skills that no longer exist. TRIGGER when the user asks to check, fix, refresh or set up a Hoist app's agent setup or boilerplate; to add, fix or check Hoist Docs (`@xh/hoist-docs`, `mcp__hoist-docs__*`, the `hoist-docs` entry in `.mcp.json`); to refresh the Hoist AGENTS.md or CLAUDE.md, or choose between them; to turn on the `xh` plugin for the team; or to remove old tools (`mcp__hoist-react__*`, `mcp__hoist-core__*`, `bin/hoist-core-mcp`, `installHoistCoreTools`). SKIP for upgrading `@xh/hoist` or hoist-core (use `hoist-upgrade`), Hoist API questions when the Hoist Docs tools already work, git worktrees, CLAUDE.md edits with no Hoist setup in them, and repos that are not Hoist apps.
+  Check a Hoist app's agent and dev tool setup and bring it up to date: the Hoist Docs MCP server (`@xh/hoist-docs`, `.mcp.json`), the `xh` plugin and skill permissions in `.claude/settings.json`, the Hoist sections of AGENTS.md or CLAUDE.md, the `@xh/hoist-dev-utils` version, and removal of retired tools and skill names. It asks before it changes the build. Safe to re-run: use it after a major plugin release or a Hoist upgrade, or when Hoist Docs stops working. Why this matters: without Hoist Docs, agents guess at the Hoist API and write code that compiles and then fails at runtime. Old `hoist-react` and `hoist-core` MCP entries and `bin/hoist-*` launchers run files that v91 no longer ships, so they fail in every session. An old hoist-dev-utils falls behind with no warning. TRIGGER when the user asks to check, fix, refresh or set up a Hoist app's agent setup or boilerplate; to add, fix or check Hoist Docs (`@xh/hoist-docs`, `mcp__hoist-docs__*`, the `hoist-docs` entry in `.mcp.json`); to refresh the Hoist AGENTS.md or CLAUDE.md, or choose between them; to turn on the `xh` plugin for the team; to check or update `@xh/hoist-dev-utils`; or to remove old tools (`mcp__hoist-react__*`, `mcp__hoist-core__*`, `bin/hoist-core-mcp`, `installHoistCoreTools`). SKIP for upgrading `@xh/hoist` or hoist-core (use `hoist-upgrade`), Hoist API questions when the Hoist Docs tools already work, git worktrees, CLAUDE.md edits with no Hoist setup in them, and repos that are not Hoist apps.
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, mcp__hoist-docs__*
 ---
 
 # Check Hoist App Setup
 
-Check this Hoist app's agent setup and bring it up to date with the current plugin and Hoist
-release. The skill is safe to re-run: each phase checks first and changes only what is missing
-or stale. Follow each phase in order.
+Check this Hoist app's agent and dev tool setup and bring it up to date with the current plugin
+and Hoist release. The skill is safe to re-run: each phase checks first and changes only what is
+missing or stale. Follow each phase in order.
 
 A Hoist app has a Grails backend at the project root (`build.gradle`, `gradle.properties`,
 `grails-app/`) and a React frontend in `client-app/` (`package.json`, a lockfile, `src/`). Run
@@ -105,6 +105,51 @@ package manager commands from `client-app/`.
    the app did not finish the v88 migration, and its `@observable` and `@bindable` fields can
    silently stop working. Name it in the Phase 6 report, and point to the v88 upgrade notes.
 <!-- legacy-api:end -->
+10. **Check hoist-dev-utils.** `@xh/hoist-dev-utils` is the app's build tooling. It supplies the
+    Rsbuild and Vitest configs, the ESLint config, the `xh-changelog` command, and the app's own
+    copies of `xh-server` and `xh-checkouts`. An app can build on an old release for a long time,
+    so the developer may not know that it is behind.
+    - **Installed version:** read it from
+      `client-app/node_modules/@xh/hoist-dev-utils/package.json`, or from the lockfile if
+      dependencies are not installed. If `client-app/package.json` does not list the package, use
+      the package manager's `why` command to find what brings it in.
+    - **Required and recommended versions:** read
+      `client-app/node_modules/@xh/hoist/docs/version-compatibility.md`. Use the row for the app's
+      `@xh/hoist` version, or for the nearest lower version. A `--` means that the value did not
+      change from the version before, so scan down to the last stated one.
+    - **Newest compatible version:** the newest release of the highest major whose minimum
+      hoist-react is at or below the app's version. List the releases with
+      `npm view @xh/hoist-dev-utils versions --json`. Skip prereleases, and any release that the
+      doc says not to use. The reverse-lookup table in the doc gives each major's minimum. The
+      installed doc can be older than the newest major. If a major has no row, find its "Requires
+      hoist-react" entry in
+      `https://raw.githubusercontent.com/xh/hoist-dev-utils/develop/CHANGELOG.md`. If you cannot
+      read that file, leave the major out and say so.
+
+    Record one result:
+
+    | Result | Meaning |
+    |--------|---------|
+    | Up to date | The installed version is the newest compatible one. |
+    | Update available | A newer compatible version exists. Note if it is in the same major. |
+    | Below the minimum | The app's `@xh/hoist` requires a newer version. |
+    | Too new for Hoist | The installed major requires a later `@xh/hoist`. Recommend `/xh:hoist-upgrade`. |
+    | SNAPSHOT | The app tracks a pre-release on purpose. Treat it as up to date. |
+
+    In the same doc, compare the hoist-core version from step 5 with Min Core Required and
+    Recommended Core. Below the minimum, the app fails at startup. Below the recommended version,
+    some features do not work. The Notes column names them.
+11. **Check the global commands.** `xh-server` and `xh-checkouts` also ship in `@xh/hoist-cli`,
+    which a developer can install once per machine to have both on the `PATH` in every app. The
+    commands do not report their own version, so ask npm:
+    ```bash
+    npm ls -g @xh/hoist-cli --depth=0
+    npm view @xh/hoist-cli dist-tags.latest
+    ```
+    The first command covers only the active Node version. If it lists nothing, run
+    `command -v xh-server`. A copy on the `PATH` that npm does not list comes from another package
+    manager or a local link. Report its path and leave it alone. Leave a SNAPSHOT or a linked
+    install alone too.
 
 ## Phase 2: Present Findings
 
@@ -115,7 +160,9 @@ Display a summary of what was detected:
 
 - **@xh/hoist (hoist-react):** v[version] [(direct | via [plugin name])] [(canary: tracks `next`)] ([up to date | upgrade available: v[latest]])
 - **Hoist Docs:** [Configured | Not configured] [; old tools to remove: <list>]
-- **hoist-core:** v[version] [(direct | via [plugin name])]
+- **hoist-core:** v[version] [(direct | via [plugin name])] [; below the required v[min] | ; below the recommended v[rec]: <what does not work>]
+- **hoist-dev-utils:** v[version] ([up to date | update available: v[newest compatible] | below the required v[min] | too new for this @xh/hoist | on a pre-release SNAPSHOT])
+- **Global `xh-server` and `xh-checkouts`:** [v[version], up to date | v[version], v[latest] available | not installed (optional) | from <path>, not managed by npm]
 - **Client plugins:** [None detected | See table below]
 - **Guidance file:** [AGENTS.md | CLAUDE.md | None: will create AGENTS.md] [; layout: recommended | works, move recommended | at risk | broken: <why>]
 ```
@@ -133,6 +180,9 @@ Then list the planned actions:
 - [Remove the old hoist-core tools (if present; asks first, edits `build.gradle`)]
 - [hoist-core before v45: unsupported with @xh/hoist v91+, the app fails at startup; raise
   `hoistCoreVersion` to v45 or later]
+- [Update `@xh/hoist-dev-utils` to v[version] (same major; asks first, changes the build)]
+- [`@xh/hoist-dev-utils` v[major] is available: follow its upgrade notes (not part of this check)]
+- [Offer to install | Offer to update `@xh/hoist-cli` on this machine (optional)]
 - [Add | Verify] the `xh@hoist-ai` plugin declaration in `.claude/settings.json`, with auto-update on
 - [Add | Verify] `Skill(xh:...)` permissions for the plugin's skills in `.claude/settings.json`
 - Check that this machine installs the plugin at user scope
@@ -312,6 +362,53 @@ Otherwise, if Phase 1 found the old hoist-core tools, follow **hoist-core tools*
 [references/remove-old-tools.md](references/remove-old-tools.md). It edits `build.gradle`, so it
 asks the developer first.
 
+## Phase 3.7: Update the Dev Tools
+
+### hoist-dev-utils
+
+Use the result from Phase 1, step 10. If it is "up to date", "too new for Hoist" or "SNAPSHOT",
+change nothing.
+
+**The newest compatible version is in the same major.** Offer the update:
+
+1. Read the `CHANGELOG.md` entry for each release after the installed one, at the GitHub address in
+   Phase 1, step 10. A minor or patch release can still need an app change, such as a removed config
+   option or a package manager override.
+2. Tell the developer what the update brings and which app changes it needs. Then ask: **"Update
+   `@xh/hoist-dev-utils` from v[installed] to v[newest]? It changes the build. (yes/no)"**
+3. After a yes, set the new version in `client-app/package.json`, in the same range style, and run
+   the install command. Make the app changes from step 1.
+4. Run the app's type check and its production build. If one fails and the CHANGELOG does not
+   explain it, show the error and offer to put the old version back.
+5. If the app's dev servers are running, tell the developer that Rsbuild needs a restart to use the
+   new version. Do not restart it yourself.
+
+**It is in a later major.** Do not change the version here. A major has its own upgrade steps, and
+it can raise the minimum Node version. Give the developer:
+
+- the upgrade notes for each major the update crosses, at
+  `https://github.com/xh/hoist-dev-utils/blob/develop/docs/upgrade-notes/v{NN}-upgrade-notes.md`
+- the minimum Node version from the reverse-lookup table, and the local one from `node --version`
+- the app changes that the notes require, in one or two lines
+
+Offer to follow the notes as a separate task after this check. If the installed version is below
+the minimum, say that the app's `@xh/hoist` does not support it, so the update should not wait.
+
+### Global commands
+
+`npm install -g @xh/hoist-cli` puts `xh-server` and `xh-checkouts` on the `PATH`, so they run by
+name in every app and worktree. It is optional: an app on hoist-dev-utils 17 or later has its own
+copies in `client-app/node_modules/.bin/`. Use the result from Phase 1, step 11:
+
+- **Not installed:** suggest it in one sentence, and offer to run the command.
+- **Older than the latest:** offer to run the same command, which also updates.
+- **Up to date, or not managed by npm:** change nothing.
+
+Run it only after a yes, because it changes the developer's machine and not the app. It needs the
+Node version in `npm view @xh/hoist-cli engines.node`. With a version manager such as nvm, the
+install belongs to the active Node version, so tell the developer to repeat it after a switch. If
+they decline, do not ask again in this run.
+
 ## Phase 4: Update the Guidance File
 
 First fix the layout from Phase 1, step 6, so the Hoist sections land in the right file:
@@ -423,6 +520,10 @@ Display a final summary that separates what works now from what waits for a rest
 - **Local installs:** [None | <projectPath>, version <v>: remove with `claude plugin uninstall xh@hoist-ai --scope local` from that folder]
 - **Client plugins:** [None detected | the lines from Phase 6 in references/client-plugins.md]
 
+### Dev Tools
+- **hoist-dev-utils:** [v<v>, up to date | Updated from v<v> to v<v>: type check and build pass | v<v>, v<v> available: <upgrade notes link> | Below the v<v> that @xh/hoist v<v> requires: <upgrade notes link> | Requires a later @xh/hoist: run `/xh:hoist-upgrade` | Pre-release SNAPSHOT]
+- **Global commands:** [`@xh/hoist-cli` v<v>, up to date | Installed v<v> | Updated to v<v> | v<v>, v<v> available: run `npm install -g @xh/hoist-cli` | Not installed: optional, run `npm install -g @xh/hoist-cli` | From <path>: left alone]
+
 ### Hoist Docs
 - **Dependency:** [Added `@xh/hoist-docs` to `client-app` devDependencies | Already present]
 - **MCP entry:** [Written | Already present] [; replaced the `hoist-react` entry]
@@ -431,7 +532,7 @@ Display a final summary that separates what works now from what waits for a rest
 - **MCP runtime:** [Active (verified via ping) | Will activate on Claude Code restart, or remain dormant if the environment blocks MCP]
 - **Removed:** [<old launchers, entries and settings removed> | Nothing to remove]
 - **Old hoist-core tools:** [Removed, locks regenerated | Left in place at the developer's request: <list> | None]
-- **hoist-core:** [Served by Hoist Docs | Unsupported version: @xh/hoist v91 requires hoist-core v45, raise `hoistCoreVersion`]
+- **hoist-core:** [Served by Hoist Docs | Unsupported version: @xh/hoist v91 requires hoist-core v45, raise `hoistCoreVersion`] [; below the recommended v<v>: <what does not work>]
 - **Decorators:** [TC39 | v88 decorator migration unfinished: see the v88 upgrade notes]
 
 ### Reference skill
@@ -445,6 +546,7 @@ works if MCP is allowed later.
 
 ### Next steps
 {If @xh/hoist-docs was added:} Commit `client-app/package.json`, the lockfile and `.mcp.json`.
+{If hoist-dev-utils was updated:} Commit `client-app/package.json`, the lockfile and any app changes.
 Restart Claude Code to pick up new `.mcp.json` entries (skip if MCP is blocked in your
 environment). Then start coding: the reference skill routes agents to framework docs and API
 lookups.

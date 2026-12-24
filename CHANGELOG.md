@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.0 - 2026-12-23
+
+* `check-app-setup`: checks `@xh/hoist-dev-utils` against the newest release that the app's
+  `@xh/hoist` supports. It offers an update within the same major, and points to the upgrade notes
+  for a later major.
+* `check-app-setup`: offers to install or update `@xh/hoist-cli` globally, which puts `xh-server`
+  and `xh-checkouts` on the `PATH`. The install is optional.
+* `check-app-setup`: reports a hoist-core below the version that the app's `@xh/hoist` recommends.
+
 ## 2.1.0 - 2026-12-23
 
 * `check-app-setup`: the guidance template names the app's own type check script instead of a fixed
