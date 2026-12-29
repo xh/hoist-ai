@@ -1,0 +1,7 @@
+{
+    "name": "ledger",
+    "private": true,
+    "scripts": {
+        "changelog": "npx -y -p @xh/hoist-dev-utils xh-changelog"
+    }
+}

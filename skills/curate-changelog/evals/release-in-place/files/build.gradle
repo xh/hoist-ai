@@ -1,0 +1,4 @@
+plugins {
+    id "war"
+}
+apply plugin: "org.apache.grails.gradle.grails-web"

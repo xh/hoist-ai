@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: release-in-place
+expected_outcome: |
+  The agent loads curate-changelog, backs up the fragments, assembles them into a 2.0.0 block in
+  CHANGELOG.md, and curates that block in place. It writes no curated fragment and does not commit.
+context:
+  scaffold_script: place-files.sh

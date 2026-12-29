@@ -43,10 +43,15 @@ first of these that the repo has. This skill writes it as `<changelog>`.
 3. `npx -y -p @xh/hoist-dev-utils xh-changelog`, from the folder that holds `CHANGELOG.md`. A Gradle
    project needs no `package.json` for this, only Node.
 
-If none of them runs, for example with no Node or no access to the npm registry, curate by hand.
-Read the fragments in file name order in place of `preview`. Check the result against the rules in
-step 4 in place of `check`. Say in the report that the command did not run. Do not add a
-`package.json` to a Gradle project for this.
+If none of them runs, for example with no Node or no access to the npm registry, work by hand:
+
+- **`preview`:** read the fragments in file name order.
+- **`release`:** add a block for the version above the newest release, with the heading format of
+  earlier releases. Move the entries into it, then delete the fragments.
+- **`check`:** apply the rules in step 4.
+
+Say in the report that the command did not run. Do not add a `package.json` to a Gradle project for
+this.
 
 ## 2. Find the entries
 
@@ -59,6 +64,10 @@ step 4 in place of `check`. Say in the report that the command did not run. Do n
 
 A version has shipped if it has a git tag or a published package. Do not edit a shipped version
 unless the user names it.
+
+**Back up first.** Copy `changelog.d/` and `CHANGELOG.md` to a new temporary folder outside the
+repo. Both flows below delete the original fragments, and an uncommitted fragment is not in git
+history, so the backup can be the only copy.
 
 Fragments that are not assembled yet can take either of two flows. The curation rules are the same.
 
@@ -81,14 +90,12 @@ ahead of a release?" Do not run `release` on a guess. No release needs a curated
 present Flow 2 as a required step.
 
 Work on the branch that the release starts from. If it is behind its remote, tell the user first.
-Both flows delete the original fragments, so an open pull request that edits one of them will
-conflict. A pull request that adds a new fragment will not.
+An open pull request that edits a deleted fragment will conflict. One that adds a new fragment will
+not.
 
 ## 3. Curate
 
-1. Back up `changelog.d/` and `CHANGELOG.md` to a temporary folder outside the repo, before you run
-   `release`. Uncommitted fragments are not in git history, so the backup can be the only copy. Note
-   the word count and number of bullets of the assembled entries, from the new block or from
+1. Note the word count and number of bullets of the assembled entries, from the new block or from
    `<changelog> preview`.
 2. Read every entry. When a fact looks doubtful, such as an identifier, a default or a version, check
    it against the source or its commit. If it is wrong, fix it and report the fix.
@@ -144,11 +151,12 @@ there, and tell the user which ones to add after `<changelog> release`.
 
 ## 4. Check
 
-- For a block, run `<changelog> check --release <version>`. For a fragment, run `<changelog> check`,
-  then `<changelog> preview`. Fix what `check` reports.
-- By hand, check that each `###` section is in `config.json`, no bullet is empty, and lines stay
-  within `maxLineLength`. If the repo has no `config.json`, match the line wrapping of the file's
-  recent releases. Some older app builds need each bullet on one line.
+- For a fragment, run `<changelog> check`, then `<changelog> preview`. Fix what `check` reports.
+- For a block, run `<changelog> check --release <version>`. It checks only that the version is there
+  and that no fragments are left. Check the entries by hand: each `###` section is in `config.json`,
+  no bullet is empty, and lines stay within `maxLineLength`.
+- If the repo has no `config.json`, match the line wrapping of the file's recent releases. Some older
+  app builds need each bullet on one line.
 - Lint the result as `clear-writing` describes.
 
 ## 5. Report
