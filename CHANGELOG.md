@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.0 - 2026-12-29
+
+* New `curate-changelog` skill merges the entries for a release into one short, ordered entry. It
+  has separate rules for libraries and for apps, and covers client plugins and Gradle projects. It
+  works on the block that a release assembles in `CHANGELOG.md`, or on the fragments before that.
+* `check-app-setup`: the guidance template tells agents to curate the changelog as part of a
+  release.
+
 ## 2.2.1 - 2026-12-23
 
 * All skills: shorter descriptions, within the 1024 characters that the Agent Skills spec allows.

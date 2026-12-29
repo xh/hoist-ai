@@ -49,6 +49,8 @@ edit `changelog.d/<branch>.md`. `changelog.d/README.md` names the command. A fra
 `changelog.d/config.json`. Run the command's `check` to validate it. If the repo has no
 `changelog.d/`, write the entry in `CHANGELOG.md`.
 
+To merge and trim the entries of a whole release, use the `curate-changelog` skill.
+
 Name an identifier only when the reader needs it to act: a config key, a flag, a public API.
 Leave out internal method names, file paths, exact counts, and version comparisons. Those rot.
 

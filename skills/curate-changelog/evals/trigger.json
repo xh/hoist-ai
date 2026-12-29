@@ -1,0 +1,78 @@
+[
+  {
+    "query": "Curate the changelog before we release.",
+    "should_trigger": true
+  },
+  {
+    "query": "The changelog for this release is way too long. Trim it down.",
+    "should_trigger": true
+  },
+  {
+    "query": "Consolidate the fragments in changelog.d.",
+    "should_trigger": true
+  },
+  {
+    "query": "We're cutting 5.2 tomorrow, get the release notes into shape.",
+    "should_trigger": true
+  },
+  {
+    "query": "Run bin/changelog release 46.0.0 for me.",
+    "should_trigger": true
+  },
+  {
+    "query": "There are 40 entries in the unreleased section and half of them are noise. Clean it up.",
+    "should_trigger": true
+  },
+  {
+    "query": "Reorder the v12 changelog so the important stuff is first.",
+    "should_trigger": true
+  },
+  {
+    "query": "Prepare the release of our Hoist plugin. The fragments repeat each other a lot.",
+    "should_trigger": true
+  },
+  {
+    "query": "Tighten up the unreleased release notes, users see these in the app.",
+    "should_trigger": true
+  },
+  {
+    "query": "Add a changelog entry for the grid fix I just made.",
+    "should_trigger": false
+  },
+  {
+    "query": "Write a changelog fragment for this branch.",
+    "should_trigger": false
+  },
+  {
+    "query": "Reword the second bullet in my changelog fragment.",
+    "should_trigger": false
+  },
+  {
+    "query": "What changed in hoist-react v92?",
+    "should_trigger": false
+  },
+  {
+    "query": "Write the upgrade notes for v94.",
+    "should_trigger": false
+  },
+  {
+    "query": "Set up changelog.d in this repo.",
+    "should_trigger": false
+  },
+  {
+    "query": "The Changelog workflow is failing on my PR, why?",
+    "should_trigger": false
+  },
+  {
+    "query": "Draft the PR description for this branch.",
+    "should_trigger": false
+  },
+  {
+    "query": "Trim the README, it is too long.",
+    "should_trigger": false
+  },
+  {
+    "query": "Upgrade this app to the latest Hoist.",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,11 @@
+plugins {
+    id "maven-publish"
+}
+apply plugin: "org.apache.grails.gradle.grails-plugin"
+
+group = "com.acme"
+version = "4.0-SNAPSHOT"
+
+dependencies {
+    api "io.xh:hoist-core:46.0.0"
+}

@@ -9,7 +9,8 @@ Claude Code plugin for AI-augmented Hoist application development, by
   (`@xh/hoist-docs`) to your project's `.mcp.json`. It gives Claude access to Hoist docs and API
   lookups, for hoist-react and hoist-core.
 - **Skills** - app setup checks, version upgrades, worktree setup, dev servers, a house writing
-  style, and Hoist API reference for AI agents (see [Available Skills](#available-skills) below).
+  style, changelog curation, and Hoist API reference for AI agents (see
+  [Available Skills](#available-skills) below).
 - **Tool Pre-Approval** - each skill pre-approves the MCP tools it calls while it runs. To
   allow them outside the skills, see [Project-Level Setup](#project-level-setup).
 
@@ -95,6 +96,7 @@ This will:
 | Worktree | `/xh:setup-worktree` | Create a runnable git worktree for a Hoist app |
 | Dev Servers | `/xh:dev-servers` | Rules for an app's dev servers and local library checkouts, through `xh-server` and `xh-checkouts` from the `@xh/hoist-cli` npm package. Loads itself when an agent is about to start, stop, restart or check them |
 | Clear Writing | `/xh:clear-writing` | House style for CHANGELOG entries, PR descriptions, docs, and comments |
+| Curate Changelog | `/xh:curate-changelog` | Merges the entries for a release into one short, ordered entry. At release, run it on the block that `xh-changelog release` assembles in `CHANGELOG.md`. To prepare early, run it on the fragments, and it merges them into one. Works for apps, libraries and client plugins, npm or Gradle |
 | Right Size | `/xh:right-size` | Weighs the complexity a change adds against the cases it covers, and offers a menu from simplest to most complete. Loads itself when you ask whether a change is as simple as it can be, or say it feels over-engineered |
 | Hoist reference | `/xh:using-hoist-reference` | Routes hoist-react and hoist-core questions to the Hoist Docs tools. Loads itself when you write Hoist code, client or server |
 
