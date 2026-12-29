@@ -14,6 +14,7 @@ skills/                  Plugin skills (invoked via /xh:skill-name)
   hoist-upgrade/         Guided @xh/hoist version upgrade
   setup-worktree/        Runnable git worktree for a Hoist app
   clear-writing/         House style for prose that ships with code
+  curate-changelog/      Merge a release's changelog entries into one short set
   right-size/            Menu of simpler options for a hardening change
   dev-servers/           Rules for an app's dev servers and local checkouts
   using-hoist-reference/ Authoritative reference for hoist-react and hoist-core, via Hoist Docs

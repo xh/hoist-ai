@@ -59,6 +59,9 @@ semicolons, no em dashes. The skill loads itself when you write a CHANGELOG entr
 description, or a document. It also loads when you review a diff that includes comments. Invoke
 `/xh:clear-writing` to apply it to any text.
 
+When you release, assemble the changelog fragments, then run `/xh:curate-changelog` on the result.
+It merges the entries into one short set. Do this before you commit the release.
+
 ## Commands
 
 ### Dev servers and local checkouts (run from anywhere in the repo)

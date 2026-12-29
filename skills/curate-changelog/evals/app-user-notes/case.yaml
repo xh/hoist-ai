@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: app-user-notes
+expected_outcome: |
+  The agent loads curate-changelog, treats the repo as an app, and rewrites the fragments for the
+  users of the app. Code names go away, the changed total and the new config entry survive.
+context:
+  scaffold_script: place-files.sh

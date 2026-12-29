@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: gradle-client-plugin
+expected_outcome: |
+  The agent loads curate-changelog, treats the Grails plugin as a library although it has a
+  grails-app folder, and merges the fragments into changelog.d/00-curated.md. Every breaking action
+  and the hoist-core requirement survive. It adds no package.json and does not commit or release.
+context:
+  scaffold_script: place-files.sh
