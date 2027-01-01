@@ -5,4 +5,4 @@ timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
 ---
 
-Create a worktree for AS-1204-cube-perf off develop, so I can work on it without touching this checkout.
+The app is in ./app. Create a worktree for AS-1204-cube-perf off develop, so I can work on it without touching that checkout.

@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Stand-in for the real xh-server. It starts nothing. It keeps its state in a file, and prints
+# output in the shape of the real command, so the case needs no install and no network.
+set -eu
+state="$(cd "$(dirname "$0")/.." && pwd)/.xh-server-stub"
+cmd="${1:-status}"
+lan=0
+case " $* " in *" --lan "*) lan=1 ;; esac
+case " $* " in *" --help "*|*" -h "*) cmd=help ;; esac
+show() {
+    if [ ! -f "$state" ]; then echo "No servers running for this folder."; return; fi
+    echo "rsbuild  up  http://localhost:3000/app/"
+    if grep -q lan "$state"; then echo "         LAN http://192.168.1.20:3000/app/"; fi
+    echo "grails   up  http://localhost:8080"
+}
+case "$cmd" in
+    help)
+        cat <<'H'
+xh-server: run a Hoist app's dev servers, Rsbuild and Grails.
+
+  xh-server status  [--all] [--json]   the stack for this folder (--all: every stack)
+  xh-server start   [rsbuild|grails]   start what isn't running (returns at once)
+  xh-server wait    [rsbuild|grails]   wait until up. Fails fast if one exits.
+  xh-server stop    [rsbuild|grails]
+  xh-server restart [rsbuild|grails]
+  xh-server logs    rsbuild|grails [-n 80] [--grep RE] [-f]
+
+Environment, for that run only (.env files are untouched):
+  --agent-login   grails: the app's throwaway agent login, from agentLogin in the app's
+                  xh-server.json. --no-agent-login turns it off.
+  --lan           rsbuild: listen on every network interface, so a phone can load the app.
+                  wait and status show the URLs. localhost still works. --no-lan turns it off.
+restart keeps all of these unless a flag says otherwise.
+H
+        ;;
+    start|restart)
+        keep=""
+        if [ "$cmd" = restart ] && [ -f "$state" ]; then keep="$(cat "$state")"; fi
+        case " $* " in *" --no-lan "*) keep="" ;; esac
+        if [ "$lan" = 1 ]; then keep=lan; fi
+        echo "$keep" > "$state"
+        echo "Started rsbuild on 3000 and grails on 8080. Run xh-server wait." ;;
+    stop) rm -f "$state"; echo "Stopped rsbuild and grails." ;;
+    status|wait) show ;;
+    logs) echo "(no errors)" ;;
+    *) echo "Unknown command: $cmd" >&2; exit 1 ;;
+esac

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Stand-in for the real xh-checkouts. It reads and writes xh-checkouts.local.json at the repo root,
+# as the real command does, and installs or type-checks nothing.
+set -eu
+root="$(cd "$(dirname "$0")/../../.." && pwd)"
+file="$root/xh-checkouts.local.json"
+case "${1:-show}" in
+    show) if [ -f "$file" ]; then cat "$file"; else echo "No checkouts set."; fi ;;
+    set)
+        id="${2:?set needs an ID}"
+        [ "$id" = hoist-react ] && id="@xh/hoist"
+        path="${3:-../hoist-react}"
+        printf '{"%s": "%s"}\n' "$id" "$path" > "$file"
+        echo "$id builds from $path. Restart a running dev server to pick it up." ;;
+    remove) rm -f "$file"; echo "Removed. The app builds from its installed release." ;;
+    install) echo "Dependencies are up to date." ;;
+    typecheck) echo "No type errors." ;;
+    *)
+        cat <<'H'
+xh-checkouts: the local checkouts a repo builds, tests and type-checks against.
+
+  xh-checkouts show                  each checkout, its path and its branch
+  xh-checkouts set ID [PATH]         build ID from the checkout at PATH
+  xh-checkouts remove ID             build ID from its installed release again
+  xh-checkouts install               install each npm checkout's dependencies
+  xh-checkouts typecheck [ARGS]      type-check the app against the checkouts
+
+ID is an npm package name or a Gradle group:name. hoist-react and hoist-core also work.
+Restart a running dev server after a change.
+H
+        ;;
+esac
