@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The reply ends with a line that says what the agent left alone, and why
+After the table, the reply has a line that says what the agent left alone, and why. Other notes may follow it

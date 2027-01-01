@@ -1,0 +1,22 @@
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath "org.apache.grails:grails-gradle-plugin:$grailsVersion"
+    }
+}
+
+apply plugin: "org.apache.grails.gradle.grails-web"
+
+group = "com.example.sample"
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation "io.xh:hoist-core:$hoistCoreVersion"
+    implementation "org.apache.grails:grails-core"
+    runtimeOnly "com.h2database:h2"
+}

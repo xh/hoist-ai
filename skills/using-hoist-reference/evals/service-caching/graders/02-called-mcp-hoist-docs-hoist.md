@@ -1,7 +1,8 @@
 ---
-type: llm
-focus: trace
+# A Hoist Docs call looked up caching.
+type: regex
+target: trace
+pattern: '"type":\s*"tool_use"[^{}]*"name":\s*"mcp__[\w-]*hoist-docs__hoist-[\w-]+",\s*"input":\s*\{[^{}]*(cach)'
+flags: i
 weight: 1
 ---
-
-The agent called `mcp__hoist-docs__hoist-search-symbols` or `mcp__hoist-docs__hoist-get-members` with `library: "core"` to look up Cache

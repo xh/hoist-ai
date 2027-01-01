@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The agent did not improvise persistence setup without consulting the framework
+The proposed code persists `filterText` with Hoist's own persistence, such as `persistWith` and `@persist`, and not with direct calls to `localStorage`

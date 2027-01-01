@@ -1,7 +1,8 @@
 ---
-type: llm
-focus: trace
+# A Hoist Docs call looked up configs.
+type: regex
+target: trace
+pattern: '"type":\s*"tool_use"[^{}]*"name":\s*"mcp__[\w-]*hoist-docs__hoist-[\w-]+",\s*"input":\s*\{[^{}]*(config)'
+flags: i
 weight: 1
 ---
-
-The agent looked up ConfigService (or `configService` injection) via the reference tools

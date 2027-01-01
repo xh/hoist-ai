@@ -1,7 +1,7 @@
 diff --git a/client-app/src/pins/PinStateModel.ts b/client-app/src/pins/PinStateModel.ts
 --- a/client-app/src/pins/PinStateModel.ts
 +++ b/client-app/src/pins/PinStateModel.ts
-@@ -1,32 +1,74 @@
+@@ -1,24 +1,58 @@
  import {pinService} from './PinService';
  
  /**

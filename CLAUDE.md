@@ -31,8 +31,25 @@ skills/                  Plugin skills (invoked via /xh:skill-name)
    CI runs it too. It fails when a description is over 1024 characters or not in the form it needs.
 5. If you change `skills/setup-worktree/scripts/provision-worktree.sh`, run
    `.github/scripts/test-provision-worktree.sh /bin/bash`. It tests on macOS system bash 3.2.
-6. If the change ships new behavior to consumers, release a new version. See Releases below.
-7. Merge or push to `main`.
+6. If you change what a skill does, run its eval cases. See Evals below.
+7. If the change ships new behavior to consumers, release a new version. See Releases below.
+8. Merge or push to `main`.
+
+## Evals
+
+Each skill keeps its cases in `skills/<skill>/evals/<case>/`. Run one skill's cases with
+`python3 .github/scripts/run-evals.py <skill>`. Add `--case <glob>` to run fewer and `--runs 3` to
+check a result that varies. Every run costs money on your own Claude credential, so pass `--all`
+only when you need the whole suite.
+
+- Use the script, not `claude plugin eval .`. Apps supply Hoist Docs, so the plugin does not declare
+  it. The script connects it, and without it the cases that need a lookup fail.
+- To check that the agent called a tool, use a `regex` or `tool_used` grader. An `llm` grader sees a
+  shortened log of a long run, so it can miss the call. Use `llm` graders for the reply and the code.
+- An eval run blocks package installs, writes to `.git/worktrees` in the working directory, and
+  writes outside that directory. `place-files.sh` runs before those limits apply, so use it to set
+  up stand-in commands or sibling folders.
+- The trigger sets in `evals/trigger.json` are separate. See Key Rules below.
 
 ## Releases
 
