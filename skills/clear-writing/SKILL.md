@@ -30,8 +30,9 @@ Review details: put a multi-line replacement in a code block after the table and
 at it. Close with one line on anything you left alone, and why. Lint a copy of the review with
 the Passage column removed, so the quoted originals do not count against you.
 
-Lint first, in every mode. If the text already scores under target, fix only the hard failures
-(em dashes, semicolons, contractions, sentences over the cap) and stop.
+Before you rewrite or review existing text, lint it, unless it is short. See Verify for the limit.
+If it already scores under target, fix only the hard failures (em dashes, semicolons, contractions,
+sentences over the cap) and stop.
 
 ## Shape by artifact
 
@@ -167,7 +168,9 @@ When a rule and a guard conflict, the guard wins.
 
 ## Verify
 
-Lint any prose over about 40 words before you present it or write it to a file:
+Lint any prose over about 40 words before you present it or write it to a file. Shorter text, such
+as one CHANGELOG bullet, needs no lint. Check it by hand against the list at the end of this
+section.
 
 ```
 python3 "${CLAUDE_PLUGIN_ROOT}/skills/clear-writing/scripts/ste-lint.py" draft.md
@@ -192,7 +195,7 @@ The score is a heuristic. It counts form, not truth. A paragraph can score 0.0 a
 nothing, and a rewrite can score better while it reads worse. The Guards outrank the score. If
 the word count grew more than a little, you should be able to say what the extra words bought.
 
-If you cannot run commands, check by hand for:
+For short text, or if you cannot run commands, check by hand for:
 
 - sentences over 20 words (instruction) or 25 words (anything else)
 - semicolons, em dashes, contractions
