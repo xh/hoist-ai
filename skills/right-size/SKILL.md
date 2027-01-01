@@ -49,8 +49,9 @@ is rare and permanent is not.
 
 ## Step 3: Present a menu
 
-Order the options from simplest to most complete. Each option must still fix the reported bug.
-The menu trades hardening, never the fix.
+Show the options in a table, from simplest to most complete. Each option must still fix the
+reported bug. The menu trades hardening, never the fix. If an option leaves a rarer form of the bug
+open, such as an overlap behind a slow server, say so under "Leaves open".
 
 | Option | Mechanism | Covers | Leaves open | Complexity |
 |--------|-----------|--------|-------------|------------|
@@ -60,6 +61,10 @@ The menu trades hardening, never the fix.
 
 Rules for the menu:
 
+- Show at least two options. When the code is already written, one of them is the code as written.
+- A verdict on each mechanism does not replace the menu. It says what you would cut. The menu shows
+  the developer what they can choose, and what each choice leaves open.
+- Show the menu also when your pick covers the same cases as the code as written.
 - State each open case as a concrete scenario, with its likelihood and cost from Step 2. The
   developer cannot weigh "some edge cases".
 - Name the recovery for each open case: what repairs the state when it hits.
@@ -79,12 +84,14 @@ is a few lines of a standard pattern, state the case it covers in one sentence a
 ## Step 4: Record the call
 
 In the PR description, add one line per case the change leaves open and why that is acceptable.
+What happens in the case is not a reason to accept it, so give both: "A failed save is not retried.
+We accept this because the user sees the old value after the next refresh and can redo one click."
 A reviewer then sees a deliberate call, not an oversight. The code comment states the same case
 in one sentence where the gap lives. The commit message carries the fuller reasoning.
 
 When you review a PR, report the same thing from the other side. Name the mechanisms whose
-cases are rare, low-risk, or self-healing, with their share of the diff. The developer can then
-decide whether to keep them.
+cases are rare, low-risk, or self-healing, with their share of the diff. Then show the menu, so the
+developer can decide whether to keep them.
 
 ## Guards
 

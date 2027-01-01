@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.1 - 2027-01-01
+
+* `right-size`: always shows the menu of options when it reviews written code, not only a verdict on
+  each mechanism. Each open case in a PR description now says why it is acceptable.
+* `clear-writing`: no longer gives two rules for when to run the linter. Short text, such as one
+  CHANGELOG bullet, gets a check by hand.
+
 ## 2.3.0 - 2026-12-29
 
 * New `curate-changelog` skill merges the entries for a release into one short, ordered entry. It
